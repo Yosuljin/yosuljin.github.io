@@ -3,8 +3,9 @@
 // rests on the current page's line and flies only when a line is chosen.
 import { $, $$ } from "../core/dom.js?v=20261007-r7";
 import { reducedMotion, getMode } from "../core/prefs.js?v=20261025-r28";
-import { sfx } from "./sound.js?v=20261025-r28";
+import { sfx } from "./sound.js?v=20261104-r1";
 
+const t = (cle, fr) => (globalThis.Langue && typeof globalThis.Langue.t === "function" ? globalThis.Langue.t(cle, fr) : fr);   // js/langue.js, when the page has it
 const ZH = { dev: "開發", photo: "攝影", writing: "寫作", worlds: "世界" };
 // The sprite by this module's own address: the 404 page is served at any depth, where a path relative to the
 // page would miss it.
@@ -128,7 +129,7 @@ export function initMenu({ onToggle } = {}) {
     const covered = root.classList.contains("immersive-nav");
     for (const el of document.querySelectorAll("main, body > .site-footer")) el.toggleAttribute("inert", value || covered);
     toggle.setAttribute("aria-expanded", String(value));
-    if (word) word.textContent = value ? "FERMER" : "MENU";
+    if (word) word.textContent = value ? t("menu.fermer", "FERMER") : t("menu.mot", "MENU");
     root.classList.toggle("menu-open", value);
     onToggle?.(value);
   };

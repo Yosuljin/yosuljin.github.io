@@ -9,6 +9,7 @@ const FRAME_CLASS = "immersive-frame";
 const FLAG = "yosuljin-portal";
 const DEPART = 260;
 const framed = window.parent !== window;
+const lgNav = { t: (cle, fr) => (globalThis.Langue && typeof globalThis.Langue.t === "function" ? globalThis.Langue.t(cle, fr) : fr) };   // js/langue.js, when the page has it
 
 function isInternal(url) {
   return url.origin === location.origin && /^https?:$/.test(url.protocol);
@@ -70,7 +71,7 @@ function loadFrame(url, replace = false, departed = 0) {
   if (!frame) {
     frame = document.createElement("iframe");
     frame.className = FRAME_CLASS;
-    frame.setAttribute("title", "Yosuljin — navigation immersive");
+    frame.setAttribute("title", lgNav.t("immersif.cadre", "Yosuljin — navigation immersive"));
     frame.setAttribute("allowfullscreen", "");
     frame.src = "about:blank";
     frame.addEventListener("load", () => { seen.loaded = performance.now(); watch(frame); checkFrame(frame); });

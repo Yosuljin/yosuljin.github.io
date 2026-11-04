@@ -6,10 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; frame-src 'self'; child-src 'self'; worker-src 'self'; media-src 'self'; manifest-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=()">
-  <meta name="description" content="Photographie — Yosuljin&nbsp;: mes photographies, en séries ou seules, arrivent ici.">
+  <meta name="description" content="Photographie — Yosuljin&nbsp;: mes photographies, en séries ou seules, arrivent ici." data-ta="content:3eff6826">
   <meta name="theme-color" content="#06040b">
   <meta name="color-scheme" content="dark">
-  <title>Photographie — Yosuljin</title>
+  <title data-t="4e2f6eec">Photographie — Yosuljin</title>
   <link rel="canonical" href="https://yosuljin.github.io/photographie.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Yosuljin — Entre les mondes">
@@ -26,14 +26,18 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/contenu.css?v=20261025-r28">
-  <link rel="stylesheet" href="styles.css?v=20261025-r28">
+  <link rel="stylesheet" href="styles.css?v=20261101-r1">
   <link rel="stylesheet" href="css/photographie.css?v=20261025-r28">
   <link rel="stylesheet" href="css/menu-categories.css?v=20261025-r28">
   <link rel="stylesheet" href="css/motifs.css?v=20261009-r2">
-  <script src="js/boot.js?v=20261025-r28"></script>
-  <script src="js/ui/immersive-nav.js?v=20261025-r28" defer></script>
-  <script src="js/ui/fullscreen.js?v=20261025-r28" defer></script>
-  <script type="module" src="js/page.js?v=20261025-r28"></script>
+  <link rel="stylesheet" href="css/saisons.css?v=20261025-r28">
+  <script src="js/saison.js?v=20261101-r1"></script>
+  <script src="js/langue.js?v=20261101-r1"></script>
+  <script src="js/boot.js?v=20261103-r1"></script>
+  <script src="js/ui/immersive-nav.js?v=20261103-r1" defer></script>
+  <script src="js/ui/fullscreen.js?v=20261103-r1" defer></script>
+  <script type="module" src="js/page.js?v=20261101-r1"></script>
+  <script type="module" src="js/ui/parametres.js?v=20261101-r1"></script>
   <!-- The modules the entry module imports, announced here so they download with the page instead of after it
        (measured on 2026-10-19, Slow 4G: they left at 2.5 s and arrived up to 4.2 s). Low priority: the stylesheet and
        the fonts of the first paint go first. Same versions as the imports (verifier.py checks; bump.py keeps them). -->
@@ -41,33 +45,34 @@
   <link rel="modulepreload" href="js/core/loop.js?v=20261014-r1" fetchpriority="low">
   <link rel="modulepreload" href="js/core/prefs.js?v=20261025-r28" fetchpriority="low">
   <link rel="modulepreload" href="js/core/idle.js?v=20261009-r2" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/sound.js?v=20261025-r28" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/portal.js?v=20261025-r28" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/menu.js?v=20261025-r28" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/chrome.js?v=20261009-r2" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/glitch.js?v=20261025-r28" fetchpriority="low">
-  <link rel="modulepreload" href="js/ui/fx.js?v=20261025-r28" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/sound.js?v=20261104-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/mixeur.js?v=20261101-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/portal.js?v=20261101-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/menu.js?v=20261101-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/chrome.js?v=20261103-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/glitch.js?v=20261101-r1" fetchpriority="low">
+  <link rel="modulepreload" href="js/ui/fx.js?v=20261101-r1" fetchpriority="low">
   <script type="module" src="js/motifs.js?v=20261021-r1"></script>
-  <script src="photographie.js?v=20261009-r2" defer></script>
+  <script src="photographie.js?v=20261103-r1" defer></script>
 </head>
 <body class="detail-page domain-photo" data-world="photo">
   <!-- The tube in standby (the first page of a visit, and any page that opens outside the fullscreen it should have): in the page itself so it shows at the first paint, long before the
        scripts arrive on a slow network. js/boot.js shows it before the first paint when it is wanted; js/ui/sound.js
        makes it modal and takes it down. Without JavaScript it stays hidden. -->
-  <dialog class="signal-gate" aria-label="Écran en veille">
-    <button type="button" class="signal-gate-switch" data-gate="sound" aria-label="Allumer l’écran" aria-describedby="signal-gate-note"><span class="signal-gate-name" aria-hidden="true">YOSULJIN</span><span class="signal-gate-dot" aria-hidden="true"></span><span class="signal-gate-hint" aria-hidden="true"><span class="hint-fine">Cliquez pour allumer</span><span class="hint-coarse">Touchez l’écran pour allumer</span></span><span class="signal-gate-keys" aria-hidden="true">ou appuyez sur une touche</span></button>
-    <p class="signal-gate-top" aria-hidden="true"><span>Yosuljin <i>·</i> entre les mondes</span><span>Canal 00</span></p>
-    <p class="signal-gate-note" id="signal-gate-note"><span class="note-loud">L’image et le son s’allument ensemble.</span><span class="note-loud-full">L’image et le son s’allument ensemble, en plein écran.</span><span class="note-mute-full">L’image s’allume en plein écran, sans le son.</span></p>
-    <button type="button" class="signal-gate-quiet" data-gate="quiet">Allumer sans le son</button>
-    <span class="signal-gate-led" aria-hidden="true">Veille</span>
+  <dialog class="signal-gate" aria-label="Écran en veille" data-ta="aria-label:bb57f184">
+    <button type="button" class="signal-gate-switch" data-gate="sound" aria-label="Allumer l’écran" aria-describedby="signal-gate-note" data-t="95095ed5" data-ta="aria-label:2735c303"><span class="signal-gate-name" aria-hidden="true">YOSULJIN</span><span class="signal-gate-dot" aria-hidden="true"></span><span class="signal-gate-hint" aria-hidden="true"><span class="hint-fine">Cliquez pour allumer</span><span class="hint-coarse">Touchez l’écran pour allumer</span></span><span class="signal-gate-keys" aria-hidden="true">ou appuyez sur une touche</span></button>
+    <p class="signal-gate-top" aria-hidden="true" data-t="65444b26"><span>Yosuljin <i>·</i> entre les mondes</span><span>Canal 00</span></p>
+    <p class="signal-gate-note" id="signal-gate-note" data-t="e466bc16"><span class="note-loud">L’image et le son s’allument ensemble.</span><span class="note-loud-full">L’image et le son s’allument ensemble, en plein écran.</span><span class="note-mute-full">L’image s’allume en plein écran, sans le son.</span></p>
+    <button type="button" class="signal-gate-quiet" data-gate="quiet" data-t="9467258d">Allumer sans le son</button>
+    <span class="signal-gate-led" aria-hidden="true" data-t="ff48cc5d">Veille</span>
   </dialog>
-  <a class="skip-link" href="#content">Aller au contenu</a>
+  <a class="skip-link" href="#content" data-t="6b0c98e5">Aller au contenu</a>
   <div class="noise" aria-hidden="true"></div>
   <canvas class="world-canvas" aria-hidden="true"></canvas>
   <div class="world-fallback" aria-hidden="true"></div>
 
   <header class="topbar">
-    <div class="brand-cluster">
+    <div class="brand-cluster" data-t="f4ef0c39">
       <a class="brand" href="index.html" aria-label="Yosuljin — retour à l’entrée">
         <span class="brand-mark">Y</span>
         <span class="brand-copy"><b>YOSULJIN</b><small>ENTRE LES MONDES</small></span>
@@ -75,31 +80,31 @@
       <button class="mode-toggle" type="button" data-mode-toggle>FULL 3D</button>
       <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="true" aria-label="Son"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-word">SON</span></button>
     </div>
-    <div class="top-meta" aria-hidden="true"><span>PHOTOGRAPHIE</span><span>2026</span></div>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+    <div class="top-meta" aria-hidden="true" data-t="eac385a7"><span>PHOTOGRAPHIE</span><span>2026</span></div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-t="9ba1d4cf">
       <span class="menu-word">MENU</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
     </button>
   </header>
 
-  <nav id="site-menu" class="site-menu" aria-label="Index du site" aria-hidden="true" inert>
+  <nav id="site-menu" class="site-menu" aria-label="Index du site" aria-hidden="true" inert data-ta="aria-label:2337dcb0">
     <div class="menu-inner">
-      <div class="menu-top"><span>INDEX</span><span class="menu-top-mid">CANAL 02 · PHOTOGRAPHIE</span><span>Y / 2026</span></div>
+      <div class="menu-top" data-t="e8b21f78"><span>INDEX</span><span class="menu-top-mid">CANAL 02 · PHOTOGRAPHIE</span><span>Y / 2026</span></div>
       <div class="menu-structure menu-categories">
         <div class="menu-sentience">
-          <div class="menu-block-head"><span>SENTIENCES</span><span>01</span></div>
-          <a class="menu-project-main" href="aether.html">
+          <div class="menu-block-head" data-t="f80e65e3"><span>SENTIENCES</span><span>01</span></div>
+          <a class="menu-project-main" href="aether.html" data-t="4eac7436">
             <span class="menu-aether-sigil" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
             <small>PROJET SENTIENCE</small>
             <b>AETHER</b>
             <span>Lumina, et tout ce qui la construit</span>
             <i>OUVRIR LE DOSSIER<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i>
           </a>
-          <p class="menu-note">Un projet Sentience, c’est un être entier&nbsp;: un système qui pense, perçoit, agit et a un corps. Pour l’instant, Aether est le seul.</p>
+          <p class="menu-note" data-t="6c374e30">Un projet Sentience, c’est un être entier&nbsp;: un système qui pense, perçoit, agit et a un corps. Pour l’instant, Aether est le seul.</p>
         </div>
         <div class="menu-side">
           <div class="menu-block menu-games">
-            <div class="menu-block-head"><span>GAME DEVELOPMENT</span><span>02</span></div>
-            <a class="menu-project-main menu-project-game" href="jeux.html" data-accent="games">
+            <div class="menu-block-head" data-t="ceb5ab0c"><span>GAME DEVELOPMENT</span><span>02</span></div>
+            <a class="menu-project-main menu-project-game" href="jeux.html" data-accent="games" data-t="dfac2211">
               <span class="menu-frame-sigil" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
               <small>JEU VIDÉO · TITRE PROVISOIRE</small>
               <b>FRAME</b>
@@ -108,90 +113,90 @@
             </a>
           </div>
           <div class="menu-block menu-others">
-            <div class="menu-block-head"><span>MONDES</span><span>03</span></div>
-            <div class="menu-domains">
+            <div class="menu-block-head" data-t="bd04fbb2"><span>MONDES</span><span>03</span></div>
+            <div class="menu-domains" data-t="2ddbf628">
               <a href="mondes.html" data-accent="worlds"><small>01</small><b>Mondes</b><em>Libera et ce site</em><i><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i></a>
             </div>
           </div>
           <div class="menu-block menu-domains menu-angles">
-            <div class="menu-block-head"><span>DOMAINES</span><span>04</span></div>
-            <a href="photographie.html" data-accent="photo"><small>01</small><b>Photographie</b><em>la lumière, des lieux, des fragments</em><i><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i></a>
-            <a href="ecriture.html" data-accent="writing"><small>02</small><b>Écriture</b><em>le corps, le regard, l’existence</em><i><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i></a>
+            <div class="menu-block-head" data-t="d4fd1072"><span>DOMAINES</span><span>04</span></div>
+            <a href="photographie.html" data-accent="photo" data-t="9332d05b"><small>01</small><b>Photographie</b><em>la lumière, des lieux, des fragments</em><i><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i></a>
+            <a href="ecriture.html" data-accent="writing" data-t="db07aace"><small>02</small><b>Écriture</b><em>le corps, le regard, l’existence</em><i><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></i></a>
           </div>
         </div>
       </div>
       <div class="menu-bottom">
-        <div class="menu-presence">
+        <div class="menu-presence" data-t="9254f566">
           <a href="https://github.com/Yosuljin" target="_blank" rel="noopener noreferrer">GITHUB<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-ne"/></svg><span class="sr-only"> (nouvel onglet)</span></a>
           <a href="https://www.instagram.com/myli.beral/" target="_blank" rel="noopener noreferrer">INSTAGRAM<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-ne"/></svg><span class="sr-only"> (nouvel onglet)</span></a>
           <a href="https://matrix.to/#/@yosuljin:matrix.org" target="_blank" rel="noopener noreferrer">ELEMENT X<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-ne"/></svg><span class="sr-only"> (nouvel onglet)</span></a>
         </div>
-        <span class="menu-legal"><a href="contact.html">CONTACT</a><a href="mentions-legales.html">MENTIONS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="cgu.html">CGU</a></span>
-        <span class="menu-motto">RIEN NE DISPARAÎT VRAIMENT.</span>
+        <span class="menu-legal" data-t="adcd51be"><a href="contact.html">CONTACT</a><a href="mentions-legales.html">MENTIONS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="cgu.html">CGU</a></span>
+        <span class="menu-motto" data-t="6440d3fb">RIEN NE DISPARAÎT VRAIMENT.</span>
       </div>
     </div>
   </nav>
-  <button class="menu-shade" type="button" aria-label="Fermer le menu" tabindex="-1"></button>
+  <button class="menu-shade" type="button" aria-label="Fermer le menu" tabindex="-1" data-ta="aria-label:c28b136a"></button>
 
   <main id="content" class="detail-shell">
-  <div class="detail-top"><a class="detail-back" href="index.html"><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-w"/></svg>RETOUR À L’ESPACE</a></div>
+  <div class="detail-top" data-t="a8db13a5"><a class="detail-back" href="index.html"><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-w"/></svg>RETOUR À L’ESPACE</a></div>
 
   <section class="detail-hero photo-hero">
-    <div><p class="detail-index">DOMAINE 02 / 03</p><h1 class="detail-title">Photographie</h1><p class="detail-lead">Aucune photographie n’est encore publiée. Elles le seront ici, en séries ou seules.</p><p class="domain-state" hidden><span>Photographies publiées ici</span><b data-photo-total>0</b></p></div>
-    <aside class="detail-aside" aria-labelledby="perimetre"><b id="perimetre">CETTE PAGE</b><p>Les thèmes viendront avec les photos.</p></aside>
+    <div><p class="detail-index" data-t="9b819a58">DOMAINE 02 / 03</p><h1 class="detail-title" data-t="79569243">Photographie</h1><p class="detail-lead" data-t="5ad73c2f">Aucune photographie n’est encore publiée. Elles le seront ici, en séries ou seules.</p><p class="domain-state" hidden data-t="942c0505"><span>Photographies publiées ici</span><b data-photo-total>0</b></p></div>
+    <aside class="detail-aside" aria-labelledby="perimetre"><b id="perimetre" data-t="07772878">CETTE PAGE</b><p data-t="08a4d56e">Les thèmes viendront avec les photos.</p></aside>
     <span class="colophon write" lang="zh-Hant" aria-hidden="true"><span class="write-win"><span class="write-ink">攝影</span></span><span class="write-beam"></span></span>
   </section>
   <div class="divider" aria-hidden="true"><svg class="salve" viewBox="0 0 48 12"><use href="motifs.svg#salve"/></svg><span class="rule"><i class="sweep"></i></span></div>
 
   <!-- Caché tant qu’aucune photo n’est publiée : retirer « hidden » ici et sur .domain-state avec les premières images. -->
-  <section class="photo-portfolio" aria-label="Espace photographique" hidden>
-    <nav class="photo-index" aria-label="Index photographique">
-      <a class="a1" href="#series"><span>01</span><b>Séries</b><i>séquences</i></a>
-      <a class="a1" href="#themes"><span>02</span><b>Thèmes</b><i>entrées visuelles</i></a>
-      <a class="a1" href="#photos-seules"><span>03</span><b>Photos seules</b><i>images autonomes</i></a>
+  <section class="photo-portfolio" aria-label="Espace photographique" hidden data-ta="aria-label:4da5fad5">
+    <nav class="photo-index" aria-label="Index photographique" data-ta="aria-label:c97b4906">
+      <a class="a1" href="#series" data-t="0e71ad7f"><span>01</span><b>Séries</b><i>séquences</i></a>
+      <a class="a1" href="#themes" data-t="d7447482"><span>02</span><b>Thèmes</b><i>entrées visuelles</i></a>
+      <a class="a1" href="#photos-seules" data-t="8cafa515"><span>03</span><b>Photos seules</b><i>images autonomes</i></a>
     </nav>
 
     <section id="series" class="photo-section">
-      <div class="photo-section-head"><p class="detail-index">01 / SÉQUENCES</p><h2>Séries</h2><p class="photo-count"><b>0</b> SÉRIE PUBLIÉE</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
+      <div class="photo-section-head"><p class="detail-index" data-t="3231002b">01 / SÉQUENCES</p><h2 data-t="63acaf47">Séries</h2><p class="photo-count" data-t="cf69851f"><b>0</b> SÉRIE PUBLIÉE</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
       <article class="photo-empty-series">
         <div class="photo-empty-frame" aria-hidden="true"><span></span></div>
         <div class="photo-empty-copy">
-          <small>ESPACE RÉSERVÉ</small>
-          <h3>Aucune série pour l’instant.</h3>
+          <small data-t="6608f236">ESPACE RÉSERVÉ</small>
+          <h3 data-t="185423aa">Aucune série pour l’instant.</h3>
           
         </div>
       </article>
     </section>
 
     <section id="themes" class="photo-section">
-      <div class="photo-section-head"><p class="detail-index">02 / ENTRÉES VISUELLES</p><h2>Thèmes</h2><p class="photo-count">AXES OUVERTS</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
+      <div class="photo-section-head"><p class="detail-index" data-t="375aedd3">02 / ENTRÉES VISUELLES</p><h2 data-t="18349d7b">Thèmes</h2><p class="photo-count" data-t="579f04f0">AXES OUVERTS</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
       <div class="photo-theme-grid">
-        <div class="photo-theme"><span>01</span><b>Ville</b></div>
-        <div class="photo-theme"><span>02</span><b>Nuit</b></div>
-        <div class="photo-theme"><span>03</span><b>Architecture</b></div>
-        <div class="photo-theme"><span>04</span><b>Nature</b></div>
-        <div class="photo-theme"><span>05</span><b>Présences</b></div>
-        <div class="photo-theme"><span>06</span><b>Autres</b></div>
+        <div class="photo-theme" data-t="1810c387"><span>01</span><b>Ville</b></div>
+        <div class="photo-theme" data-t="286389a1"><span>02</span><b>Nuit</b></div>
+        <div class="photo-theme" data-t="604014de"><span>03</span><b>Architecture</b></div>
+        <div class="photo-theme" data-t="9b4e332a"><span>04</span><b>Nature</b></div>
+        <div class="photo-theme" data-t="172ee545"><span>05</span><b>Présences</b></div>
+        <div class="photo-theme" data-t="cf865fa8"><span>06</span><b>Autres</b></div>
       </div>
     </section>
 
     <section id="photos-seules" class="photo-section">
-      <div class="photo-section-head"><p class="detail-index">03 / IMAGES AUTONOMES</p><h2>Photos seules</h2><p class="photo-count"><b>0</b> PHOTO PUBLIÉE</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
+      <div class="photo-section-head"><p class="detail-index" data-t="f5c645a8">03 / IMAGES AUTONOMES</p><h2 data-t="62488583">Photos seules</h2><p class="photo-count" data-t="607b9bdc"><b>0</b> PHOTO PUBLIÉE</p><div class="divider plain" aria-hidden="true"><span class="rule"></span></div></div>
       <p class="photo-filter-status" data-filter-status aria-live="polite"></p>
-      <div class="photo-single-stage" id="photos-seules-galerie">
+      <div class="photo-single-stage" id="photos-seules-galerie" data-t="b4f9db4d">
         <strong>AUCUNE PHOTOGRAPHIE PUBLIÉE POUR L’INSTANT</strong>
       </div>
     </section>
   </section>
 
-  <nav class="domain-route" aria-label="Parcours des domaines">
-    <a class="a1" href="developpement.html" data-accent="dev"><small><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-w"/></svg>01 · précédent</small><b>Développement</b><em>systèmes · Rust · à partir de rien</em></a>
-    <a class="a1 domain-route-next" href="ecriture.html" data-accent="writing"><small>03 · suivant<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></small><b>Écriture</b><em><cite>L’Œil de Linh</cite>, en réécriture</em></a>
+  <nav class="domain-route" aria-label="Parcours des domaines" data-ta="aria-label:4cb3f182">
+    <a class="a1" href="developpement.html" data-accent="dev" data-t="bee7f935"><small><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-w"/></svg>01 · précédent</small><b>Développement</b><em>systèmes · Rust · à partir de rien</em></a>
+    <a class="a1 domain-route-next" href="ecriture.html" data-accent="writing" data-t="57e0dd5d"><small>03 · suivant<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></small><b>Écriture</b><em><cite>L’Œil de Linh</cite>, en réécriture</em></a>
   </nav>
   <div class="detail-foot">
     <div class="divider" aria-hidden="true"><svg class="salve" viewBox="0 0 48 12"><use href="motifs.svg#salve"/></svg><span class="rule"><i class="sweep"></i></span></div>
-    <p class="detail-motto">RIEN NE DISPARAÎT VRAIMENT.</p>
-    <a class="a1" href="index.html#channels">TOUS LES DOMAINES<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></a>
+    <p class="detail-motto" data-t="6440d3fb">RIEN NE DISPARAÎT VRAIMENT.</p>
+    <a class="a1" href="index.html#channels" data-t="6439b766">TOUS LES DOMAINES<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><use href="motifs.svg#arrow-e"/></svg></a>
   </div>
 </main>
 </body>

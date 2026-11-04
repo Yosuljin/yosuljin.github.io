@@ -3,24 +3,34 @@
 // The mouse looks around once a click has locked it (Échap gives it back); without the lock, a drag looks. The lock is
 // offered only where Escape can give the mouse back without ending the fullscreen too (`verrouillable`, musee.js). On a
 // touch screen, a stick under the left thumb walks and a swipe on the right looks. Walls and closed doors stop the
-// visitor, who slides along them; plinths and the map's table too.
-import { MURS, PORTES, OEUVRES, MEUBLES, EPAISSEUR } from "./batiment.js?v=20261025-r28";
+// visitor, who slides along them; plinths and the map's table too. Each wall has the thickness the plan gives it, and a window
+// is a wall to the body (one sees through it, one does not pass); the cloisons, the furniture and the decor that blocks stop the
+// walk like the walls (batiment.js RECTS_MARCHE, BLOQUANTS; collision.js does the pushing, in Node as here).
+import { RECTS_MARCHE, BLOQUANTS, PORTES, ENTREE, DERIVE, DECOR, MEUBLES, CLOISONS, FENETRES, salleEn } from "./batiment.js?v=20261103-r1";
+import { repousser, deplacer, creerContacts, creerQualificateur } from "./collision.js?v=20261103-r1";
 
-const RAYON = 0.32, MARCHE = 2.5, COURSE = 4.3, OEIL = 1.62, TOURNE = 1.9;
+// The pace (choice 8 of the plan, D170 (d) 268): 2.0 m/s, a brisk 3.2 m/s with Shift. 2.5 m/s, the pace until 3 November, stays a setting
+// (createMarche(stage, { allure: ALLURE_ANCIENNE }) or marche.allure = 2.5).
+export const ALLURE = 2.0, ALLURE_ANCIENNE = 2.5, ALLURE_VIVE = 3.2;
+const RAYON = 0.32, COURSE = ALLURE_VIVE, OEIL = 1.62, TOURNE = 1.9;
 const AVANT = new Set(["KeyW", "ArrowUp"]), ARRIERE = new Set(["KeyS", "ArrowDown"]), GAUCHE = new Set(["KeyA"]), DROITE = new Set(["KeyD"]);
 const root = document.documentElement;
 
-export function createMarche(stage, { verrouillable = () => true } = {}) {
-  const j = { x: 0, z: 9.6, yaw: 0, pitch: 0, vx: 0, vz: 0 };
+export function createMarche(stage, { verrouillable = () => true, allure = ALLURE } = {}) {
+  const j = { x: ENTREE.x, z: ENTREE.z, yaw: ENTREE.cap || 0, pitch: 0, vx: 0, vz: 0 };
   const touches = new Set();
   const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
   let look = null, actif = true;
-  // What stops the walk: the walls, a closed door, the furniture's edges (a rectangle is four short walls), and
-  // round what stands on the floor (plinths, the map's table, the chair).
-  const bords = ([x0, z0, x1, z1]) => [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]];
-  const segments = [...MURS, ...PORTES.filter(p => !p.ouverte).map(p => [p.x0, p.z0, p.x1, p.z1]), ...Object.values(MEUBLES).flatMap(bords)];
-  const cercles = OEUVRES.filter(o => o.r > 0).map(o => [o.x, o.z, o.r + (o.type === "carte" ? 0 : 0.1)]);
-  const listeners = { stick: null, regard: null };
+  // What stops the walk, as rectangles: the walls (each with its own thickness, cut where a door is), the cloisons, a closed door
+  // (a thin one), the furniture and the decor that blocks; and round what stands on the floor (plinths, the map's table, the chair).
+  const rects = [...RECTS_MARCHE, ...PORTES.filter(p => !p.ouverte).map(p => [p.x0 - 0.05, p.z0 - 0.05, p.x1 + 0.05, p.z1 + 0.05]), ...BLOQUANTS];
+  const cercles = DERIVE.cercles;                    // the plan's round feet, read once where the way is made too (plan-derive.js: a foot is its radius + 0.1 m, the map's table bare)
+  const listeners = { stick: null, regard: null, contact: null };
+  let MARCHE = allure;
+  // What the body touches (collision.js): one impact at the start of a contact, friction while it slides (marche.surContact).
+  const bilan = { contact: false, nx: 0, nz: 0, x: 0, z: 0, genre: "", i: -1 };
+  const contacts = creerContacts(creerQualificateur({ decor: DECOR, meubles: MEUBLES, cloisons: CLOISONS, fenetres: FENETRES, salleDe: salleEn }), ev => listeners.contact?.(ev));
+  let horloge = 0;
 
   const regarder = (dx, dy, k) => {
     j.yaw -= dx * k;
@@ -88,20 +98,7 @@ export function createMarche(stage, { verrouillable = () => true } = {}) {
   stage.addEventListener("pointercancel", fin);
 
   // ---------- Walls ----------
-  function pousser() {
-    for (let pass = 0; pass < 2; pass++) {
-      for (const [x0, z0, x1, z1] of segments) {
-        const dx = x1 - x0, dz = z1 - z0, L2 = dx * dx + dz * dz;
-        const t = Math.max(0, Math.min(1, ((j.x - x0) * dx + (j.z - z0) * dz) / L2));
-        const cx = x0 + dx * t, cz = z0 + dz * t, ex = j.x - cx, ez = j.z - cz, d = Math.hypot(ex, ez), min = RAYON + EPAISSEUR / 2;
-        if (d < min && d > 1e-6) { j.x = cx + ex / d * min; j.z = cz + ez / d * min; }
-      }
-      for (const [cx, cz, r] of cercles) {
-        const ex = j.x - cx, ez = j.z - cz, d = Math.hypot(ex, ez), min = r + RAYON;
-        if (d < min && d > 1e-6) { j.x = cx + ex / d * min; j.z = cz + ez / d * min; }
-      }
-    }
-  }
+  const pousser = () => repousser(j, rects, cercles, RAYON);
 
   /** One step of the walk; returns true while the visitor moves (the drawing then needs frames). */
   function avancer(dt) {
@@ -116,8 +113,9 @@ export function createMarche(stage, { verrouillable = () => true } = {}) {
     const fx = -Math.sin(j.yaw), fz = -Math.cos(j.yaw), rx = Math.cos(j.yaw), rz = -Math.sin(j.yaw);
     const tx = (fx * fwd + rx * side) * v, tz = (fz * fwd + rz * side) * v, a = 1 - Math.exp(-dt * 10);
     j.vx += (tx - j.vx) * a; j.vz += (tz - j.vz) * a;
-    j.x += j.vx * dt; j.z += j.vz * dt;
-    pousser();
+    horloge += dt;
+    deplacer(j, j.vx * dt, j.vz * dt, rects, cercles, RAYON, 0.1, listeners.contact ? bilan : null);   // in short steps: a thin wall is never jumped
+    if (listeners.contact) contacts.pas(bilan, j.vx, j.vz, j, horloge);
     return Math.hypot(j.vx, j.vz) > 0.01 || touches.size > 0 || stick.id !== null || look !== null;
   }
 
@@ -133,6 +131,11 @@ export function createMarche(stage, { verrouillable = () => true } = {}) {
     /** Asks for the mouse (the press that enters the museum is one: the browser grants it to nothing else). */
     verrouiller,
     surStick(fn) { listeners.stick = fn; },
+    /** Called with ev = { type, materiau, vitesse, glisse, x, z, nx, nz, salle, genre } at each impact and each friction (collision.js). */
+    surContact(fn) { listeners.contact = typeof fn === "function" ? fn : null; },
+    /** The walking pace in m/s (2.0; 2.5 as a setting). */
+    get allure() { return MARCHE; },
+    set allure(v) { if (Number.isFinite(v) && v > 0.5 && v < 6) MARCHE = v; },
     /** Called when a drag starts looking around. */
     surRegard(fn) { listeners.regard = fn; },
   };

@@ -3,8 +3,8 @@
 // no Web Audio except the one factory of buffers (creerReserve) that is given its context, no clock, no Math.random, and
 // nothing of the sound layer or of the spatial assembly. Node plays it and the bench measures it (M10, M11).
 // EVERY NUMBER BELOW IS A STARTING VALUE, tied to SPEC-son-musee.md 4.8; the bench's M10 and M11 measure it.
-import { MURS, SALLES, salleEn, EPAISSEUR } from "./batiment.js?v=20261025-r28";
-import { hauteurSalle } from "./lieu.js?v=20261025-r28";
+import { MURS_DETAIL, FENETRES, CLOISONS, SALLES, salleEn } from "./batiment.js?v=20261103-r1";
+import { hauteurSalle, aPlafond } from "./lieu.js?v=20261103-r1";
 
 // ---------- Constants ----------
 export const OREILLE = 1.62;                // m: the ear (the camera's eye) over a foot on the floor
@@ -27,14 +27,13 @@ export const MAX_IMAGES = 5;
 
 // ---------- Where the walls are ----------
 const EPS = 1e-9;
-/** True when the point (px, pz) lies on one of the wall segments of the plan (centre lines): false in a door. */
-function surUnMur(px, pz) {
-  for (const m of MURS) {
-    const [a0, b0, a1, b1] = m;
-    if (a0 === a1) { if (Math.abs(px - a0) <= EPS && pz >= Math.min(b0, b1) - EPS && pz <= Math.max(b0, b1) + EPS) return true; }
-    else if (Math.abs(pz - b0) <= EPS && px >= Math.min(a0, a1) - EPS && px <= Math.max(a0, a1) + EPS) return true;
+/** The wall of the plan (MURS_DETAIL: its centre line, its thickness) that the point (px, pz) lies on, or null: a door has none. */
+function murEn(px, pz) {
+  for (const m of MURS_DETAIL) {
+    if (m.axe === "v") { if (Math.abs(px - m.c) <= EPS && pz >= m.a - EPS && pz <= m.b + EPS) return m; }
+    else if (Math.abs(pz - m.c) <= EPS && px >= m.a - EPS && px <= m.b + EPS) return m;
   }
-  return false;
+  return null;
 }
 
 /**
@@ -45,7 +44,8 @@ function surUnMur(px, pz) {
  * retardMs is the delay in ms from the dry step to the middle of the head, itdMs the interaural delay (positive: the right ear
  * first, so left = retardMs + itdMs / 2 and right = retardMs - itdMs / 2), gG and gD the linear gains of the left and the right
  * ear. Path of a wall at the distance d of its face: p = sqrt((2d)^2 + 1.62^2), delay (p - 1.62) / 343, level 20 log10(0.8 * 1.62 / p);
- * the ceiling: p = 2H - 1.62, level 20 log10(0.88 * 1.62 / p); then -3 dB. An image whose point of reflection lies in a door
+ * the ceiling: p = 2H - 1.62, level 20 log10(0.88 * 1.62 / p); then -3 dB. The ceiling is only there for a room that has one (an open-air space has none: no echo from above), and a wall's face is the wall's own
+ * thickness off its centre line (the plan says it wall by wall). An image whose point of reflection lies in a door
  * (outside every wall segment) is dropped, as are the delays outside 2..120 ms and the levels under -33 dB. The interaural
  * differences follow the real direction of the image AND the heading: turning the head changes them.
  */
@@ -63,21 +63,66 @@ export function reflexions(x, z, yaw, salleId, hauteur) {
     sortie.push({ retardMs, itdMs: ITD_MAX_MS * sinAz, gG: moy * Math.pow(10, -ILD_MAX_DB * sinAz / 20), gD: moy * Math.pow(10, ILD_MAX_DB * sinAz / 20) });
   };
   // The ceiling: straight above the foot, so on the median plane (no difference between the ears).
-  garder(2 * H - OREILLE, REFLEXION_PLAFOND, 0);
+  if (aPlafond(salle.id)) garder(2 * H - OREILLE, REFLEXION_PLAFOND, 0);
   // The four walls: [unit normal pointing out of the room (x, z), the wall's centre-line coordinate, the point of reflection].
   const murs = [
     [-1, 0, salle.x0, salle.x0, z], [1, 0, salle.x1, salle.x1, z],
     [0, -1, salle.z0, x, salle.z0], [0, 1, salle.z1, x, salle.z1],
   ];
   for (const [nx, nz, ligne, px, pz] of murs) {
-    const d = Math.max(0, (nx !== 0 ? (ligne - x) * nx : (ligne - z) * nz) - EPAISSEUR / 2);   // from the visitor to the wall's FACE
-    if (!surUnMur(px, pz)) continue;                                                           // a door: no echo
+    const mur = murEn(px, pz);
+    if (!mur) continue;                                                                        // a door: no echo
+    const d = Math.max(0, (nx !== 0 ? (ligne - x) * nx : (ligne - z) * nz) - mur.e / 2);       // from the visitor to the wall's FACE
     const dx = 2 * d * nx, dz = 2 * d * nz;                                                      // the image of the foot, in the plan
     const xa = dx * c - dz * s, za = dx * s + dz * c, h = Math.hypot(xa, za);
     garder(Math.hypot(2 * d, OREILLE), REFLEXION_MUR, h > EPS ? xa / h : 0);
   }
   sortie.sort((a, b) => a.retardMs - b.retardMs);
   return sortie.slice(0, MAX_IMAGES);
+}
+
+// ---------- What the walls let through (occlusion) ----------
+// A sound between two points loses what the walls it crosses take: a solid wall nearly all, a window (one sees through it, the sound
+// goes through a little) 18 dB and the highs, a cloison (it stops short of the ceiling) 18 dB too, a door or a bay nothing: the wall is cut there.
+// The walls are the plan's pieces (MURS_DETAIL), cut by the doors only; a window is a span of its wall. Nothing is allocated per call.
+export const OCCLUSION = Object.freeze({ solideDb: -40, vitreDb: -18, cloisonDb: -18, solideHz: 500, vitreHz: 3200, cloisonHz: 1800 });
+const sortieOcc = { db: 0, gain: 1, coupure: Infinity, murs: 0, vitres: 0, cloisons: 0 };
+/** Where the segment A to B enters the rectangle [x0, z0, x1, z1] (the parameter 0..1), or -1 when it does not cross it. */
+function traverse(ax, az, bx, bz, x0, z0, x1, z1) {
+  let t0 = 0, t1 = 1;
+  for (const [a, d, lo, hi] of [[ax, bx - ax, x0, x1], [az, bz - az, z0, z1]]) {
+    if (Math.abs(d) < EPS) { if (a < lo || a > hi) return -1; continue; }
+    let u = (lo - a) / d, v = (hi - a) / d;
+    if (u > v) { const w = u; u = v; v = w; }
+    t0 = Math.max(t0, u); t1 = Math.min(t1, v);
+    if (t0 > t1) return -1;
+  }
+  return t0;
+}
+/**
+ * What the walls take from a sound between A (ax, az) and B (bx, bz): { db (<= 0), gain (linear), coupure (Hz, Infinity when nothing is
+ * cut), murs, vitres, cloisons (how many of each were crossed) }. Written into `sortie` (an object made once; without it, a shared
+ * one that the next call overwrites). A glazed pane is crossed where the segment passes through one of the spans the plan opens in its wall.
+ */
+export function occlusion(ax, az, bx, bz, sortie = sortieOcc) {
+  let db = 0, hz = Infinity, murs = 0, vitres = 0, cloisons = 0;
+  for (const m of MURS_DETAIL) {
+    const demi = m.e / 2, t = m.axe === "h" ? traverse(ax, az, bx, bz, m.a - demi, m.c - demi, m.b + demi, m.c + demi) : traverse(ax, az, bx, bz, m.c - demi, m.a - demi, m.c + demi, m.b + demi);
+    if (t < 0) continue;
+    // Where the segment meets the wall's line: along the wall, is it in a window?
+    const l = m.axe === "h" ? (az === bz ? 0 : (m.c - az) / (bz - az)) : (ax === bx ? 0 : (m.c - ax) / (bx - ax)), u = Math.min(1, Math.max(0, l));
+    const along = m.axe === "h" ? ax + (bx - ax) * u : az + (bz - az) * u;
+    let vitre = false;
+    for (const f of FENETRES) if (f.axe === m.axe && Math.abs(f.c - m.c) < EPS && along >= f.a - EPS && along <= f.b + EPS) { vitre = true; break; }
+    if (vitre) { db += OCCLUSION.vitreDb; hz = Math.min(hz, OCCLUSION.vitreHz); vitres++; }
+    else { db += OCCLUSION.solideDb; hz = Math.min(hz, OCCLUSION.solideHz); murs++; }
+  }
+  for (const k of CLOISONS) {
+    if (traverse(ax, az, bx, bz, k.rect[0], k.rect[1], k.rect[2], k.rect[3]) < 0) continue;
+    db += OCCLUSION.cloisonDb; hz = Math.min(hz, OCCLUSION.cloisonHz); cloisons++;
+  }
+  sortie.db = db; sortie.gain = Math.pow(10, db / 20); sortie.coupure = hz; sortie.murs = murs; sortie.vitres = vitres; sortie.cloisons = cloisons;
+  return sortie;
 }
 
 // ---------- Baking ----------

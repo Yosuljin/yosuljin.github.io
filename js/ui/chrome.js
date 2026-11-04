@@ -1,6 +1,7 @@
 // Shared page chrome: display-mode switch, reveal-on-scroll.
 import { $, $$ } from "../core/dom.js?v=20261007-r7";
 import { getMode, setMode, reducedMotion } from "../core/prefs.js?v=20261025-r28";
+const t = (cle, fr) => (globalThis.Langue && typeof globalThis.Langue.t === "function" ? globalThis.Langue.t(cle, fr) : fr);   // js/langue.js, when the page has it
 
 export function initModeSwitch() {
   const button = $("[data-mode-toggle]");
@@ -8,7 +9,7 @@ export function initModeSwitch() {
   const paint = () => {
     const full = getMode() === "full";
     button.removeAttribute("aria-pressed");
-    button.setAttribute("aria-label", full ? "FULL 3D — passer en mode LITE" : "LITE — passer en mode FULL 3D");
+    button.setAttribute("aria-label", full ? t("chrome.mode.full", "FULL 3D — passer en mode LITE") : t("chrome.mode.lite", "LITE — passer en mode FULL 3D"));
     button.textContent = full ? "FULL 3D" : "LITE";
   };
   paint();

@@ -8,17 +8,18 @@
 //   delays, left and right feet, two emitters panned), 3 full (state 2, the HRTF on the two emitters and the reflections of the walls).
 // Everything is a starting value tied to the SPEC; the bench's E1 to E14 measure it. The layer never throws to its caller: a fault is caught and
 // counted, and the third one closes the layer (the site's own sound goes on). No storage key, no file, no remote resource, no convolution.
-import { ACOUSTIQUE, HRTF_ACTIF, PAN_PIED, poidsSalles, solEn, positionVerre, gainVoixPas, ecartPasDb } from "./acoustique.js?v=20261025-r28";
-import { creerPas, rendrePas, GRAINES, SOLS, DUREE_TAMPON } from "./pas.js?v=20261025-r28";
-import { creerReseau, amorcer } from "./reseau.js?v=20261025-r28";
-import { creerEmetteur, choisirEmetteur, sourceDePorte, passeBasPorte, SEUIL_SAUT_M, OREILLE } from "./emetteurs.js?v=20261025-r28";
-import { reflexions, cuire, creerReserve, COMPENSATION_PIED_DB } from "./murs.js?v=20261025-r28";
+import { ACOUSTIQUE, SALLE_ENTREE, HRTF_ACTIF, PAN_PIED, poidsSalles, solEn, positionVerre, gainVoixPas, ecartPasDb, voisinesDe, estCarrefour, ambianceDe, COMPENSATION_CHAINE_DB, sourcesDeVie, voixDeSalle, VOIX_FC_LIBRE } from "./acoustique.js?v=20261103-r1";
+import { creerPas, rendrePas, GRAINES, SOLS, DUREE_TAMPON, COUCHES } from "./pas.js?v=20261103-r1";
+import { creerReseau, amorcer } from "./reseau.js?v=20261103-r1";
+import { creerEmetteur, choisirEmetteur, sourceDePorte, passeBasPorte, SEUIL_SAUT_M, OREILLE, creerVie } from "./emetteurs.js?v=20261103-r1";
+import { reflexions, cuire, creerReserve, occlusion, COMPENSATION_PIED_DB } from "./murs.js?v=20261103-r1";
+import { rendreChoc, rendreVie, genreDeChoc, DUREE_MAX_CHOC, VIE } from "./chocs.js?v=20261103-r1";
 
 export const ETATS = Object.freeze({ absent: 0, pas: 1, salle: 2, plein: 3 });
 
 // ---------- Constants (starting values) ----------
 // The network's processor lives in its own file (a worklet module): one address, the same token as the other modules of the sound.
-const URL_WORKLET = new URL("./reseau-worklet.js?v=20261025-r28", import.meta.url).href;
+const URL_WORKLET = new URL("./reseau-worklet.js?v=20261103-r1", import.meta.url).href;
 const SR_TAMPON = 48000;                  // the step buffers are made at 48 kHz whatever the context's rate (the engine resamples at play time)
 const DECALAGE_PAS_S = 0.01;              // a step is scheduled 10 ms ahead of the audio clock
 const ECART_RATE = 0.06;                  // playbackRate +- 6 %
@@ -37,6 +38,10 @@ const SOMMEIL_FACTEUR = 1.1, SOMMEIL_MARGE_S = 0.4;   // the network stays plugg
 const FUITE_ARRET_S = 3, FUITE_ENTRE_S = 20, FUITE_NIVEAU_LIN = Math.pow(10, -3 / 20);
 const VEILLE = { fenetreS: 2, rapport: 0.94, fenetres: 2, intervalle: 45, fenetreImagesMs: 4000, imagesMin: 20, visibleMs: 1900, entreDescentesMs: 6000 };
 const FAUTES_MAX = 3;
+// The contacts of the walk and the life of the building: a pool of placed voices (4 emitters of the layer's own kind, 6 buffers of the longest contact), built at the first sound.
+const POOL_EMETTEURS = 4, POOL_TAMPONS = 6, TAUX_CHOC = 0.03;       // playbackRate +- 3 % on a contact
+const RUBBING_MIN_S = 0.04;                                           // two grains of rubbing are never closer than this
+const VIE_ATTENUATION_ETAT1_DB = -14;                                // at state 1 (mono, dry) the far sounds of the building have no distance: they are lowered by hand (not the latch of the departure: it is under a metre from the head, D170 (d) 280)
 export const DELAIS = { liberation: 3500, versStereo: 3200, fermeture: 130 };   // ms; a test may shorten them
 const dbLin = db => Math.pow(10, db / 20);
 // What the foot panner takes from a step (the equal-power law at pan +-PAN_PIED, one channel): NIVEAU_VOIX_PAS_DB already counts it, so at state 1,
@@ -80,7 +85,7 @@ export function palierSon(env = lireEnv()) {
   }
   return etat;
 }
-const EFFETS = ["fuites", "murs", "verre", "duck", "pont", "hrtf", "pas", "modulation"];     // "modulation": the network's delay times stay fixed (the bench's E13 uses it to find what makes two renders of one seed differ)
+const EFFETS = ["fuites", "murs", "verre", "duck", "pont", "hrtf", "pas", "modulation", "chocs", "vie", "voixsalle"];     // "modulation": the network's delay times stay fixed (the bench's E13 uses it to find what makes two renders of one seed differ)
 /** The effects `?sans=fuites,murs,...` removes (local QA only; the eighth, `modulation`, is the bench's). Returns an object { fuites: bool, ... }. */
 export function lireSans(env = lireEnv()) {
   const r = Object.fromEntries(EFFETS.map(e => [e, false]));
@@ -90,6 +95,9 @@ export function lireSans(env = lireEnv()) {
   return r;
 }
 
+/** The ambience of each room of the plan, for the sound layer that does not know them (sound.js profilsSalles): { id: { root, air, motif, tous } }. */
+export const profilsDesSalles = () => Object.fromEntries(Object.keys(ACOUSTIQUE).map(id => [id, ambianceDe(id)]).filter(([, p]) => p));
+
 // ---------- The mix of the rooms, from a table ----------
 const logMoy = (a, b, w, k) => Math.exp(w[0] * Math.log(a[k]) + w[1] * Math.log(b[k]));
 /**
@@ -97,7 +105,7 @@ const logMoy = (a, b, w, k) => Math.exp(w[0] * Math.log(a[k]) + w[1] * Math.log(
  * (the tests change it). Returns { rt60, fc, envoi: { pas, figure, verre }, poids }.
  */
 export function melangerTable(table, x, z) {
-  const poids = poidsSalles(x, z), a = table[poids.salle || "hall"], b = table[poids.voisine || poids.salle || "hall"], w = poids.w.map(v => v * v);
+  const poids = poidsSalles(x, z), a = table[poids.salle || SALLE_ENTREE], b = table[poids.voisine || poids.salle || SALLE_ENTREE], w = poids.w.map(v => v * v);
   const envoi = {};
   for (const k of ["pas", "figure", "verre"]) envoi[k] = w[0] * a.envoi[k] + w[1] * b.envoi[k];
   return { rt60: logMoy(a, b, w, "rt60Boucle"), fc: logMoy(a, b, w, "fc"), envoi, poids };
@@ -110,17 +118,17 @@ const tampons = new Map();                // "sol:graine" -> Float32Array
 let preparation = null;
 const PIED_DE = g => g & 1;
 const GRAINES_DU_PIED = [GRAINES.filter(g => !PIED_DE(g)), GRAINES.filter(g => PIED_DE(g))];
-const cleTampon = (sol, g) => sol + ":" + g;
+const cleTampon = (sol, g, couche = "aucune") => (couche === "aucune" ? sol + ":" + g : sol + ":" + g + ":" + couche);
 /**
  * Starts the making of the step samples, before any gesture: the floor of the arrival room first (`arrivee`, the hall by default), then the
  * hall's, then the others. Nothing at state 0; no effect when already started. Returns a promise that settles when everything is made (the
  * museum does not wait for it). `immediat: true` makes everything at once (the bench and the tests).
  */
-export function preparer({ arrivee = "hall", immediat = false, palier = null, table = ACOUSTIQUE } = {}) {
+export function preparer({ arrivee = SALLE_ENTREE, immediat = false, palier = null, table = ACOUSTIQUE } = {}) {
   if (preparation) return preparation;
   if ((palier ?? palierSon()) === 0) return Promise.resolve(false);
   const ordre = [];
-  for (const sol of [(table[arrivee] || table.hall).sol, table.hall.sol, ...SOLS]) if (!ordre.includes(sol)) ordre.push(sol);
+  for (const sol of [(table[arrivee] || table[SALLE_ENTREE]).sol, table[SALLE_ENTREE].sol, ...Object.values(table).map(r => r.sol), ...SOLS]) if (!ordre.includes(sol)) ordre.push(sol);
   const taches = [];
   for (const sol of ordre) for (const g of GRAINES) taches.push([sol, g]);
   preparation = new Promise(fini => {
@@ -154,7 +162,7 @@ export const clesTampons = () => [...tampons.keys()];
  * (async () => ({ ok })), `Offline` (the class of the start-up check), `media` (matchMedia), `visible()`, `detecteur` (a { suivre, remise } of steps).
  */
 export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACOUSTIQUE, hasard = Math.random, horloge = null, horsLigne = false, palier = palierSon(), essais = false,
-  Worklet = null, urlWorklet = URL_WORKLET, env = null, amorcage = null, Offline = null, media = null, visible = null, detecteur = null } = {}) {
+  Worklet = null, urlWorklet = URL_WORKLET, env = null, amorcage = null, Offline = null, media = null, visible = null, detecteur = null, vieSources = undefined } = {}) {
   if (!ctx || !bus) return null;
   let etat = palier | 0;
   if (!(etat >= 1)) return null;                                           // state 0: nothing is built
@@ -199,15 +207,15 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     espOut = nouveau(ctx.createGain()); emBus = nouveau(ctx.createGain()); pasSend = nouveau(ctx.createGain());
     const g = nouveau(ctx.createStereoPanner()), d = nouveau(ctx.createStereoPanner());
     g.pan.value = -PAN_PIED; d.pan.value = PAN_PIED; pieds = [g, d];
-    pasSend.gain.value = dbLin(table.hall.envoi.pas);
+    pasSend.gain.value = dbLin(table[SALLE_ENTREE].envoi.pas);
     // A failure of the module, of the node or of its processor (processorerror) takes the layer down to state 1: the steps stay, dry.
-    reseau = creerReseau(ctx, { rt60: table.hall.rt60Boucle, fc: table.hall.fc, pont: sans.pont ? null : undefined, modulation: !sans.modulation, urlWorklet, NoeudWorklet, surPanne: () => { if (!ferme) versEtat1(); } });
+    reseau = creerReseau(ctx, { rt60: table[SALLE_ENTREE].rt60Boucle, fc: table[SALLE_ENTREE].fc, pont: sans.pont ? null : undefined, modulation: !sans.modulation, urlWorklet, NoeudWorklet, surPanne: () => { if (!ferme) versEtat1(); } });
     for (const p of pieds) p.connect(pasBus);
     pasBus.connect(espOut); emBus.connect(espOut); espOut.connect(bus);
     pasSend.connect(reseau.entree);
     for (let i = 0; i < 2; i++) emetteurs.push(creerEmetteur(ctx, { palier: etat, sortieSec: emBus, envoi: reseau.entree, hrtf: HRTF_ACTIF && !sans.hrtf }));
     // the send of an emitter starts at the table's level, not at 0 dB: the first figure of the visit does not push too much into the network during its attack
-    for (const e of emetteurs) e.reglerEnvoi(dbLin(table.hall.envoi.figure), tAudio());
+    for (const e of emetteurs) e.reglerEnvoi(dbLin(table[SALLE_ENTREE].envoi.figure), tAudio());
     if (etat >= 3 && !sans.murs) reserve = creerReserve(ctx, 6, 0.25, SR_TAMPON);
   }
   function batirBas() {
@@ -226,10 +234,10 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     }
   }
   if (!hautBati) batirBas();
-  courant = { rt60: table.hall.rt60Boucle, fc: table.hall.fc, pas: table.hall.envoi.pas };
+  courant = { rt60: table[SALLE_ENTREE].rt60Boucle, fc: table[SALLE_ENTREE].fc, pas: table[SALLE_ENTREE].envoi.pas };
 
   const sortieMute = () => (etat >= 2 && espOut ? espOut : pasBus);        // the gain that carries the cut
-  const nbNoeuds = () => permanents.length + (reseau ? reseau.noeuds : 0) + emetteurs.reduce((n, e) => n + (e.noeuds ?? 5), 0);
+  const nbNoeuds = () => permanents.length + (reseau ? reseau.noeuds : 0) + emetteurs.reduce((n, e) => n + (e.noeuds ?? 5), 0) + (pool ? pool.emetteurs.reduce((n, e) => n + (e.noeuds ?? 5), 0) : 0) + (voixEtage ? 2 : 0);
 
   // ----- the two answers the network waits for (asynchronous): it is built asleep, unplugged, and only used once BOTH have come in:
   //   1. the start-up check (amorcer: the module loads in a fresh offline context and renders one impact: the calculation runs),
@@ -253,8 +261,9 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
   function faute() { if (++fautes >= FAUTES_MAX) fermer(); }
 
   // ----- steps
-  const aBuffer = (sol, g) => {
-    const k = cleTampon(sol, g);
+  let couchePas = "aucune";                                                 // what a season lays on the floors (pas.js COUCHES); the parameter is told by couche()
+  const aBuffer = (sol, g, couche = "aucune") => {
+    const k = cleTampon(sol, g, couche);
     let b = tamponsAudio.get(k);
     if (b) return b;
     const f = tampons.get(k);
@@ -264,8 +273,9 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     tamponsAudio.set(k, b);
     return b;
   };
-  function choisirVariante(sol, pied) {
-    const toutes = GRAINES_DU_PIED[pied].filter(g => tampons.has(cleTampon(sol, g)));
+  function choisirVariante(sol, pied, couche = "aucune") {
+    if (couche !== "aucune") for (const g of GRAINES) if (!tampons.has(cleTampon(sol, g, couche))) tampons.set(cleTampon(sol, g, couche), rendrePas(sol, g, SR_TAMPON, PIED_DE(g), couche));      // a season's layer is made when first needed
+    const toutes = GRAINES_DU_PIED[pied].filter(g => tampons.has(cleTampon(sol, g, couche)));
     if (!toutes.length) return null;
     const h = historique[pied];
     // three variants a foot: only the last one is left out (two choices, drawn by hasard()); the two last, when the floor has more than three
@@ -295,13 +305,13 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
   }
   /** One step. `r` is what suivre() gave; `c` the camera; `t` the audio clock now. Returns true when a step sounded. */
   function jouerPas(r, c, t) {
-    const room = poidsSalles(c.x, c.z).salle || salleId || "hall";
+    const room = poidsSalles(c.x, c.z).salle || salleId || SALLE_ENTREE;
     const sol = solEn(room, c.x, c.z);
-    const pied = r.pied & 1, graine = choisirVariante(sol, pied);
+    const pied = r.pied & 1, couche = couchePas, graine = choisirVariante(sol, pied, couche);
     if (graine === null) { perdus++; return false; }
-    const buf = aBuffer(sol, graine);
+    const buf = aBuffer(sol, graine, couche);
     if (!buf) { perdus++; return false; }
-    const taux = 1 + (hasard() * 2 - 1) * ECART_RATE, gain = gainVoixPas(r, sol, ecartPasDb(hasard)) * (etat >= 2 ? 1 : PERTE_PANNEUR_LIN);
+    const taux = 1 + (hasard() * 2 - 1) * ECART_RATE, gain = gainVoixPas(couche === "aucune" ? r : { ...r, couche }, sol, ecartPasDb(hasard)) * (etat >= 2 ? 1 : PERTE_PANNEUR_LIN);
     const t0 = t + DECALAGE_PAS_S;
     for (let i = voix.length - 1; i >= 0; i--) if (voix[i].fin < t) voix.splice(i, 1);
     vivantes = vivantes.filter(q => q.fin > t);
@@ -314,7 +324,7 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
         const lste = reflexions(c.x, c.z, c.yaw, poidsSalles(c.x, c.z).salle);
         if (lste.length) {
           const slot = reserve.prendre();
-          if (cuire(tampons.get(cleTampon(sol, graine)), lste, SR_TAMPON, slot) > 0) {
+          if (cuire(tampons.get(cleTampon(sol, graine, couche)), lste, SR_TAMPON, slot) > 0) {
             slot.ecrire();
             source(slot.buffer, taux, gain * dbLin(COMPENSATION_PIED_DB), t0, pasBus, v);
           }
@@ -330,6 +340,149 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     joues++;
     if (journalPas) journalPas.push({ t: t0, pied, v: r.v, course: !!r.course, doux: !!r.doux, sol, graine, taux, gainDb: 20 * Math.log10(gain), salle: room });
     return true;
+  }
+
+  // ----- the contacts of the walk and the life of the building (D170 (d) 272 to 278): sounds PLACED in the room
+  // A sample from chocs.js is a source at (x, z): one of POOL_EMETTEURS emitters carries it (pan, "behind me" filter, distance, a send to the room's network, the walls' occlusion for the far
+  // ones), in one of POOL_TAMPONS buffers made once (a contact is copied into a free one: no allocation per contact). At state 1 it goes dry and mono, like a step.
+  let pool = null;
+  const voixChoc = [], suivis = [];                                          // the sources still sounding; the placed ones that follow the head
+  const chocsEtat = { joues: 0, perdus: 0, derniere: -1e9 }, vieEtat = { joues: 0, perdus: 0 };
+  const journalChocs = essais ? [] : null;
+  let pluieVie = 0, departPret = null;
+  const argVie = { cam: null, pluie: 0 };                                     // the argument of the scheduler, made once (it is asked at every frame)
+  function poolPret() {
+    if (pool) return pool;
+    if (etat < 2 || !reseau || !espOut) return null;
+    const bus = nouveau(ctx.createGain());
+    bus.connect(espOut);
+    const es = [], slots = [];
+    for (let i = 0; i < POOL_EMETTEURS; i++) es.push(creerEmetteur(ctx, { palier: 2, sortieSec: bus, envoi: reseau.entree, hrtf: false }));
+    for (let i = 0; i < POOL_TAMPONS; i++) slots.push({ buf: ctx.createBuffer(1, Math.round(DUREE_MAX_CHOC * SR_TAMPON) + 8, SR_TAMPON), fin: -Infinity });
+    return (pool = { bus, emetteurs: es, slots });
+  }
+  // The place of a pooled source seen from the head: a far one has what the walls take off it (occlusion), a contact is at the body.
+  function lieuSuivi(s, c) {
+    if (!s.occlusion) return s.src;
+    const o = occlusion(s.src.x, s.src.z, c.x, c.z);
+    if (o.db === 0) return s.src;
+    const e = s.srcOcc || (s.srcOcc = {});
+    e.x = s.src.x; e.y = s.src.y; e.z = s.src.z; e.ref = s.src.ref; e.gain = o.gain; e.coupure = o.coupure;
+    return e;
+  }
+  /** Puts `f` (Float32Array, 48 kHz) in the room at `src` = { x, y, z, ref }. classe: "choc" (a contact, from a pooled buffer) | "vie" (the building's life). Returns true when it sounds. */
+  function poser(f, src, { classe, extraDb = 0, occlusionner = false, suivre = false, sansBaisse = false }) {
+    const t = tAudio(), t0 = t + DECALAGE_PAS_S, compte = classe === "choc" ? chocsEtat : vieEtat;
+    for (let i = voixChoc.length - 1; i >= 0; i--) if (voixChoc[i].fin < t) voixChoc.splice(i, 1);
+    for (let i = suivis.length - 1; i >= 0; i--) if (suivis[i].fin < t) suivis.splice(i, 1);
+    const taux = 1 + (hasard() * 2 - 1) * TAUX_CHOC, duree = f.length / SR_TAMPON / taux;
+    const gain = dbLin(COMPENSATION_CHAINE_DB + extraDb + (hasard() * 2 - 1) + (etat < 2 && classe === "vie" && !sansBaisse ? VIE_ATTENUATION_ETAT1_DB : 0));
+    const v = { sources: [], fin: t0 };
+    if (etat >= 2) {
+      const p = poolPret();
+      if (!p) { compte.perdus++; return false; }
+      const slot = classe === "choc" ? p.slots.find(s => s.fin < t) : null;
+      if (classe === "choc" && !slot) { compte.perdus++; return false; }
+      const m = melangerTable(table, cam.x, cam.z), pos = { x: src.x, y: src.y, z: src.z, ref: src.ref };
+      const e = choisirEmetteur(p.emetteurs, pos, t, duree);
+      if (!e) { compte.perdus++; return false; }
+      const s = { e, src: pos, occlusion: occlusionner, fin: t0 + duree + 0.1 };
+      if (!e.placer(lieuSuivi(s, cam), cam, t, "debut")) { compte.perdus++; return false; }
+      e.reglerEnvoi(dbLin(classe === "choc" ? m.envoi.pas : m.envoi.figure), t);
+      let buf;
+      if (slot) { slot.buf.copyToChannel(f, 0); slot.buf.getChannelData(0).fill(0, f.length); buf = slot.buf; slot.fin = t0 + duree + MARGE_ARRET_S; }
+      else { buf = ctx.createBuffer(1, f.length, SR_TAMPON); buf.copyToChannel(f, 0); }
+      source(buf, taux, gain, t0, e.entree, v);
+      if (suivre) suivis.push(s);
+      envoyer(t0, duree, m.rt60);
+    } else {
+      const buf = ctx.createBuffer(1, f.length, SR_TAMPON);
+      buf.copyToChannel(f, 0);
+      source(buf, taux, gain, t0, pasBus, v);
+    }
+    voixChoc.push(v);
+    compte.joues++;
+    return true;
+  }
+  /** A contact of the walk (chocs.js documents the event: type, materiau, vitesse, glisse, x, z, nx, nz, salle). Returns true when it sounds. Never throws. */
+  function jouerChoc(ev) {
+    try {
+      if (ferme || muet || !cam || sans.chocs || !ouvert() || !ev || !finiN(ev.x) || !finiN(ev.z)) return false;
+      const genre = genreDeChoc(ev);
+      if (!genre) return false;
+      const t = tAudio();
+      if (genre === "frottement" && t - chocsEtat.derniere < RUBBING_MIN_S) return false;
+      chocsEtat.derniere = t;
+      const f = rendreChoc(ev, 1 + Math.floor(hasard() * 2147483646), SR_TAMPON);
+      const nx = finiN(ev.nx) ? ev.nx : 0, nz = finiN(ev.nz) ? ev.nz : 0;
+      const ok = poser(f, { x: ev.x + nx * 0.08, y: 1.1, z: ev.z + nz * 0.08, ref: 1 }, { classe: "choc" });
+      if (journalChocs) journalChocs.push({ t, genre, type: ev.type, materiau: ev.materiau, vitesse: ev.vitesse, glisse: ev.glisse, salle: ev.salle, joue: ok });
+      return ok;
+    } catch { faute(); return false; }
+  }
+  /** One event of the building's life (the scheduler's answer): rendered when the machine is idle (the longest takes 80 ms), then placed. `maintenant`: at once (the bench). */
+  function jouerVie(ev, maintenant = false) {
+    const aller = () => {
+      try {
+        if (ferme || muet || !cam || !ouvert() || sans.vie) return;
+        const V = VIE[ev.genre];
+        if (!V) return;
+        const f = ev.genre === "depart" && departPret && departPret.graine === ev.graine ? departPret.buf : rendreVie(ev.genre, ev.graine, SR_TAMPON);
+        if (f) poser(f, { x: ev.x, y: V.y, z: ev.z, ref: V.ref }, { classe: "vie", extraDb: ev.niveauDb || 0, occlusionner: ev.genre !== "depart", suivre: true, sansBaisse: ev.genre === "depart" });
+        if (journalChocs) journalChocs.push({ t: tAudio(), vie: ev.genre, salle: ev.salle });
+      } catch { faute(); }
+    };
+    if (maintenant || horsLigne) aller(); else planifier(aller);
+  }
+  const vie = sans.vie ? null : creerVie({ sources: vieSources === undefined ? sourcesDeVie() : vieSources, hasard });
+  if (vie && vie.actif && !horsLigne) planifier(() => { try { if (!ferme && !departPret) departPret = { graine: vie.graineDepart, buf: rendreVie("depart", vie.graineDepart, SR_TAMPON) }; } catch { /* rendered when due */ } });
+
+  // ----- the voice of AlmaS in the room (almas.voix): her recorded voice runs through a filter, a gain and a send to the room's network, set from the room she speaks in
+  let voixEtage = null, voixForcee = null, voixMaj = true, voixDernier = -1e9;
+  /** sound.js hands in the node her voice leaves (`entree`) and the node it went to (`sortie`, the Voix bar): the voice now goes entree -> filter -> gain -> sortie, and the send to the network is taken
+   *  AFTER the bar (sortie -> send), so the bar governs the reverberation as it governs the dry voice (bar at 0: nothing of her reaches the master). `barreDefaut` is the bar's gain at its default:
+   *  the send is divided by it, so the level of the room's reverberation stays what it was when the bar sits at its default. */
+  function prendreVoix(entree, sortie, barreDefaut = 1) {
+    if (ferme || voixEtage || !entree || !sortie || sans.voixsalle) return false;
+    try {
+      const lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      lp.type = "lowpass"; lp.frequency.value = VOIX_FC_LIBRE; lp.Q.value = -3; g.gain.value = 1;
+      try { entree.disconnect(sortie); } catch { /* it was not plugged there */ }
+      entree.connect(lp); lp.connect(g); g.connect(sortie);
+      const comp = barreDefaut > 0.05 && barreDefaut <= 1 ? 1 / barreDefaut : 1;
+      const envoi = etat >= 2 && reseau ? nouveau(ctx.createGain()) : null;
+      if (envoi) { envoi.gain.value = 0; sortie.connect(envoi); envoi.connect(reseau.entree); }
+      voixEtage = { entree, sortie, lp, g, envoi, comp, courant: { gain: 1, fc: VOIX_FC_LIBRE, envoi: -Infinity } };
+      voixMaj = true;
+      return true;
+    } catch { faute(); return false; }
+  }
+  function ecrireVoix(poids, t, tau, force) {
+    const e = voixEtage;
+    if (!e) return;
+    const pw = voixForcee ? { salle: voixForcee, voisine: null, w: [1, 0] } : poids, w = pw.w.map(v => v * v), c = e.courant;
+    const a = voixDeSalle(pw.salle), b = voixDeSalle(pw.voisine || pw.salle);
+    const gain = w[0] * a.gain + w[1] * b.gain, fc = Math.exp(w[0] * Math.log(a.fc) + w[1] * Math.log(b.fc));
+    const ta = table[pw.salle || SALLE_ENTREE] || table[SALLE_ENTREE], tb = table[pw.voisine || pw.salle || SALLE_ENTREE] || ta, envDb = w[0] * ta.envoi.figure + w[1] * tb.envoi.figure;
+    if (force || Math.abs(gain - c.gain) > 0.01 + 0.03 * c.gain) { e.g.gain.setTargetAtTime(gain, t, tau); c.gain = gain; }
+    if (force || Math.abs(Math.log(fc / c.fc)) > 0.04) { e.lp.frequency.setTargetAtTime(fc, t, tau); c.fc = fc; }
+    if (e.envoi && (force || Math.abs(envDb - c.envoi) > SEUIL_ENVOI_DB)) { e.envoi.gain.setTargetAtTime(dbLin(envDb) * e.comp, t, tau); c.envoi = envDb; }
+  }
+  /** almas.voix({ salle, mode }): "parle" - she speaks in `salle` (her voice takes that room's sound at once, wherever the head is); "tais" - she stopped (the head's room again). */
+  function voixSalle(ev) {
+    try {
+      if (!ev || ferme) return false;
+      voixForcee = ev.mode === "parle" && typeof ev.salle === "string" && table[ev.salle] ? ev.salle : null;
+      voixMaj = true;
+      if (voixEtage && cam && !muet) { ecrireVoix(poidsSalles(cam.x, cam.z), tAudio(), 0.12, true); voixMaj = false; }
+      return true;
+    } catch { faute(); return false; }
+  }
+  function rendreVoix() {
+    const e = voixEtage;
+    voixEtage = null;
+    if (!e) return;
+    try { e.entree.disconnect(e.lp); e.lp.disconnect(); e.g.disconnect(); if (e.envoi) { try { e.sortie.disconnect(e.envoi); } catch { /* idem */ } e.envoi.disconnect(); } e.entree.connect(e.sortie); } catch { /* the voice is plugged back where it was, if it can be */ }
   }
 
   // ----- the sleep of the network: plugged while something is being sent (`duree` s from `t`) and for 1.1 x rt60 + 0.4 s after
@@ -386,7 +539,12 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
       const d = Math.max(Math.hypot(p.x - c.x, p.z - c.z), 0.05);
       return { x: p.x, y: OREILLE, z: p.z, coupure: passeBasPorte(p.dansAxe), ref: FUITE_NIVEAU_LIN * d };   // ref = 0.708 d : the direct gain is exactly 3 dB under the figure
     }
-    return i.src;
+    // A figure or a glass behind a wall, a window or a cloison: what the wall takes (a window 18 dB and the highs, a solid wall nearly all).
+    const o = occlusion(i.src.x, i.src.z, c.x, c.z);
+    if (o.db === 0) return i.src;
+    const e = i.srcOcc || (i.srcOcc = {});
+    e.x = i.src.x; e.y = i.src.y; e.z = i.src.z; e.ref = i.src.ref; e.gain = o.gain; e.coupure = o.coupure;
+    return e;
   }
   const reprendreEmetteur = (e, t) => e.reprendre(t, 0.2);                 // after a hush: back up in 0.2 s
   /**
@@ -418,7 +576,8 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     if (!e) return null;
     const info = { classe, ou, src, finSon: t + duree + 0.1, envoiDb: 0 };
     const m = melangerTable(table, cam.x, cam.z);
-    info.envoiDb = classe === "fuite" ? table.hall.envoi.figure : m.envoi[classe];
+    info.envoiFuite = (table[poidsVus && poidsVus.salle] || table[SALLE_ENTREE]).envoi.figure;       // a leak is as loud as the figures of the crossing it comes into
+    info.envoiDb = classe === "fuite" ? info.envoiFuite : m.envoi[classe];
     infos.set(e, info);
     if (!e.placer(sourceDeInfo(info, cam), cam, t, "debut")) { infos.delete(e); return null; }
     e.reglerEnvoi(dbLin(info.envoiDb), t);
@@ -470,7 +629,13 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
       }
       // the emitters that still sound follow the head
       if (!saute) for (const e of emetteurs) { const i = infos.get(e); if (i && t < i.finSon) e.placer(sourceDeInfo(i, cam), cam, t, "doux"); }
+      for (const s of suivis) if (t < s.fin) s.e.placer(lieuSuivi(s, cam), cam, t, saute ? "saut" : "doux");     // the building's far sounds follow the head too
     }
+    if (voixEtage && !muet && (saute || voixMaj || m - voixDernier >= 50)) { ecrireVoix(poidsSalles(cam.x, cam.z), t, saute ? 0.25 : 0.15, voixMaj); voixMaj = false; voixDernier = m; }
+    // her voice sends to the network: while she speaks, the network stays plugged (asleep in a still room, it would cut her reverberation)
+    if (voixEtage && voixEtage.envoi && parle && !muet && courant) envoyer(t, 0.25, courant.rt60);
+    // the building's life: its clock starts at the first frame the visitor may walk; what is due is rendered and placed
+    if (vie && peut && !muet && !ferme) { if (!vie.demarre) vie.demarrer(t); argVie.cam = cam; argVie.pluie = pluieVie; for (const ev of vie.avancer(t, argVie)) jouerVie(ev); }
     if (!muet && !sans.duck && parle !== voixPrec) { appliquerDuck(parle, t); voixPrec = parle; }
     // the decision "a foot lands", on the CAMERA (not on the walker): always called, so that its accumulators follow the frames
     const ok = !!peut && !muet && !ferme && ouvert();
@@ -541,8 +706,10 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     if (etat < 2 || ferme) return;
     etat = 1;
     // The upper part stays plugged for a while: a figure on an emitter and the tail of the network finish; then it is unplugged.
-    haut = { reseau, emetteurs, nodes: permanents.splice(0, permanents.length).filter(n => n !== pasBus) };
+    haut = { reseau, emetteurs: [...emetteurs, ...(pool ? pool.emetteurs : [])], nodes: permanents.splice(0, permanents.length).filter(n => n !== pasBus) };
     permanents.push(pasBus);
+    pool = null; suivis.length = 0;
+    if (voixEtage && voixEtage.envoi) { try { voixEtage.sortie.disconnect(voixEtage.envoi); voixEtage.envoi.disconnect(); } catch { /* unplugged */ } voixEtage.envoi = null; }       // her voice keeps its filter and its level, loses the room's network
     reseau = null; emetteurs = []; reserve = null; pieds = null; pasSend = null; espOut = null; emBus = null;
     try { pasBus.disconnect(); } catch { /* unplugged */ }
     batirBas();
@@ -579,12 +746,13 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     try {
       if (ferme || etat < 2 || sans.fuites || muet || !cam || !ouvert()) return null;
       const t = tAudio();
-      if (!poidsVus || poidsVus.salle !== "hall") return null;
+      if (!poidsVus || !estCarrefour(poidsVus.salle)) return null;           // the leaks come into a crossing (the hall: five doors) from the rooms behind its doors
       if (t - dernierMouvement < FUITE_ARRET_S) return null;               // walking, or stopped for less than 3 s
       if (voixPrec || t - derniereVoixT < 0.6) return null;
       if (t - derniereFuiteT < FUITE_ENTRE_S) return null;
       if (!emetteurs.some(e => !attente.has(e) && e.libre(t))) return null;
-      const autres = ["aether", "jeux", "mondes", "photographie", "ecriture"].filter(s => s !== derniereFuite);
+      const autres = voisinesDe(poidsVus.salle).filter(s => s !== derniereFuite && (ambianceDe(s) || {}).motif && ambianceDe(s).motif !== "fuite");
+      if (!autres.length) return null;
       const choix = autres[Math.min(autres.length - 1, Math.floor(hasard() * autres.length))];
       derniereFuite = choix; derniereFuiteT = t;
       return { salle: choix };
@@ -602,10 +770,13 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
       g.cancelScheduledValues(t); g.setValueAtTime(0, t); dip = null;
       for (const v of voix) for (const s of v.sources) { try { s.src.stop(t + 0.001); } catch { /* over */ } }
       voix.length = 0;
+      for (const v of voixChoc) for (const s of v.sources) { try { s.src.stop(t + 0.001); } catch { /* over */ } }
+      voixChoc.length = 0; suivis.length = 0;
       if (etat >= 2) {
         pasSend.gain.cancelScheduledValues(t); pasSend.gain.setValueAtTime(0, t);
         reseau.couper(t);
         for (const e of emetteurs) e.couper(t);
+        if (pool) for (const e of pool.emetteurs) e.couper(t);
       }
       attente.clear();
     } catch { faute(); }
@@ -630,10 +801,11 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
       reseau.regler({ rt60: mix.rt60, fc: mix.fc }, t, 0.15);              // the loop gains climb back from zero
       courant = { rt60: mix.rt60, fc: mix.fc, pas: mix.envoi.pas };
       pasSend.gain.setTargetAtTime(dbLin(mix.envoi.pas), t, 0.15);
+      if (pool) for (const e of pool.emetteurs) e.reprendre(t, REMONTEE_S);
       for (const e of emetteurs) {
         const i = infos.get(e);
         if (i && i.finSon > t) { attente.set(e, i.finSon); continue; }     // a figure that was sounding when the clock stopped: its rest stays hushed
-        e.reglerEnvoi(dbLin(i && i.classe !== "fuite" ? mix.envoi[i.classe] : table.hall.envoi.figure), t);
+        e.reglerEnvoi(dbLin(i && i.classe !== "fuite" ? mix.envoi[i.classe] : (i && i.envoiFuite) ?? table[SALLE_ENTREE].envoi.figure), t);
         e.reprendre(t, REMONTEE_S);
       }
     } else {
@@ -668,8 +840,12 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
     fermeture = null;
     for (const v of voix) for (const s of v.sources) { try { s.src.stop(); } catch { /* over */ } try { s.src.disconnect(); s.g.disconnect(); } catch { /* unplugged */ } }
     voix.length = 0;
+    for (const v of voixChoc) for (const s of v.sources) { try { s.src.stop(); } catch { /* over */ } try { s.src.disconnect(); s.g.disconnect(); } catch { /* unplugged */ } }
+    voixChoc.length = 0; suivis.length = 0;
+    rendreVoix();
     liberer2();
     if (reseau) try { reseau.fermer(); } catch { /* closed */ }
+    if (pool) { for (const e of pool.emetteurs) { try { e.fermer(); } catch { /* closed */ } } pool = null; }
     for (const e of emetteurs) { try { e.fermer(); } catch { /* closed */ } }
     for (const n of permanents) { try { n.disconnect(); } catch { /* unplugged */ } }
     permanents.length = 0; reseau = null; emetteurs = []; reserve = null;
@@ -682,12 +858,21 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
   const api = {
     get palier() { return etat; },
     salle, entendre, fuite, couper, reprendre, fermer,
+    /** A contact of the walk (D170 (d) 272): see chocs.js. */
+    jouerChoc,
+    /** almas.voix({ salle, mode }) and the nodes her voice passes through (D170 (d) 278). */
+    voix: voixSalle, voixAlmas: voixSalle, prendreVoix,      // sound.js (voixSalle) calls `voix`; `voixAlmas` is the name the contract of almas.voix gives the same function
+    /** What a season lays on the floors ("aucune" | "feuilles" | "neige", pas.js COUCHES); an unknown word is ignored. */
+    couche(nom) { if (COUCHES.includes(nom)) { couchePas = nom; return true; } return false; },
+    /** The rain, 0..1 (the downpipes sound from 0.15). */
+    pluie(p) { if (finiN(p)) { pluieVie = Math.max(0, Math.min(1, p)); return true; } return false; },
     sortie(classe, pos, ou, duree) { try { return sortieEmetteur(classe, pos, ou, duree); } catch { faute(); return null; } },
     etat() {
       const t = tAudio();
       return {
         palier: etat, salle: salleId, noeuds: nbNoeuds(), vivants: (vivantes = vivantes.filter(q => q.fin > t)).length,
         pas: { voix: voix.filter(v => v.fin >= t).length, joues, perdus, prets: tampons.size },
+        chocs: { joues: chocsEtat.joues, perdus: chocsEtat.perdus, vie: vieEtat.joues, vieperdus: vieEtat.perdus, voix: voixChoc.filter(v => v.fin >= t).length, pool: !!pool, vieActive: !!(vie && vie.actif), voixSalle: voixEtage ? { ...voixEtage.courant, forcee: voixForcee } : null },
         sommeil: { branche: !!(reseau && reseau.estBranche()), jusqua: sommeilAu, pret: reseauPret },
         veille: { rapport: rapportVeille, lents, descentes, raison: lastRaison, intervalleMoyenMs: nInt ? sommeInt / nInt : null },
         fautes, muet, ferme,
@@ -704,6 +889,7 @@ export function creerEspace({ ctx, sortie: bus, ouvert = () => true, table = ACO
       /** Plays one step now, whatever the walk (the bench's way to measure a single step). */
       pas(r, c) { return jouerPas({ pied: 0, v: 2.5, course: false, doux: false, ...r }, c || cam || { x: 0, z: 6, yaw: 0 }, tAudio()); },
       tick, veille, descendre: raison => descendre(raison || "essai", true),
+      journalChocs, vie, jouerVie: ev => jouerVie(ev, true), get pool() { return pool; }, get voixEtage() { return voixEtage; }, get suivis() { return suivis; },
     };
   }
   if (!preparation) preparer({ palier: etat });

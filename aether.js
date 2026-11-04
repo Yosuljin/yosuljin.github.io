@@ -3,6 +3,8 @@
 // In FULL 3D with motion allowed, js/world/constellation.js draws the map in WebGL and moves these
 // SVG nodes onto its stars: focus, keyboard, pointer, panel and screen readers stay on the SVG.
 (()=>{"use strict";
+// The few texts this script writes go through Langue.t (js/langue.js) when it is there; the French is the fallback.
+const t=(cle,fr)=>(window.Langue&&typeof window.Langue.t==="function"?window.Langue.t(cle,fr):fr);
 const root=document.querySelector(".aether-grand");
 if(!root)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -125,9 +127,9 @@ function show(id){
   field("line").textContent=text(c,".project-line");
   // The sheet's « Relié à » speaks for the project (it names Net, Lara: links the map draws no line for);
   // the map's lines answer for a sheet without one.
-  const rel=[...(c?.querySelectorAll(".project-rel a")||[])].map(a=>a.firstChild.textContent.trim()+(a.classList.contains("rel-inscrit")?" (inscrit)":""));
-  const related=rel.length?rel:[...(near||[])].map(k=>nameOf(k)+(card(k)?.classList.contains("is-inscrit")?" (inscrit)":""));
-  field("links").textContent=related.length?"Relié à\u00a0: "+related.join(" · "):"Pas encore relié à un autre projet.";
+  const rel=[...(c?.querySelectorAll(".project-rel a")||[])].map(a=>a.firstChild.textContent.trim()+(a.classList.contains("rel-inscrit")?" ("+t("aether.inscrit","inscrit")+")":""));
+  const related=rel.length?rel:[...(near||[])].map(k=>nameOf(k)+(card(k)?.classList.contains("is-inscrit")?" ("+t("aether.inscrit","inscrit")+")":""));
+  field("links").textContent=related.length?t("aether.relie","Relié à :")+" "+related.join(" · "):t("aether.seul","Pas encore relié à un autre projet.");
 }
 const focusedNode=()=>document.activeElement?.closest?.(".a-node[data-node]");
 

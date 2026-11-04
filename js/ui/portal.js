@@ -5,7 +5,7 @@
 // left turns rose and dies out over the next page (styles.css, 06). The first page of a visit powers the tube on.
 import { reducedMotion } from "../core/prefs.js?v=20261025-r28";
 import { wake } from "../core/loop.js?v=20261014-r1";
-import { sfx, revive } from "./sound.js?v=20261025-r28";
+import { sfx, revive } from "./sound.js?v=20261104-r1";
 
 const FLAG = "yosuljin-portal";
 const DEPART = 260;

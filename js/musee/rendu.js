@@ -12,8 +12,11 @@
 // down. (Builders that add to the geometry were left out: what they leave behind is not checked, so one badly formed
 // entry could take the whole 3D down. Not before a check of what they leave exists.)
 import { mat4, program, buffer, attribs, cacheUniforms } from "../world/gl.js?v=20261025-r28";
-import { SALLES, MURS, PORTES, OEUVRES, CARTE, MEUBLES, MAQUETTE, enMaquette, MURS_HAUT, EPAISSEUR, PORTE_HAUT } from "./batiment.js?v=20261025-r28";
-import { quad, box, boite, wall, cylinder, line, circle, frameLines, rectLines, enDeux } from "./geometrie.js?v=20261025-r28";
+import { SALLES, MURS, PORTES, OEUVRES, CARTE, MEUBLES, MAQUETTE, enMaquette, MURS_HAUT, EPAISSEUR, PORTE_HAUT, PLAN_D_AUJOURDHUI, DECOR, ARRIVEES, salleEn } from "./batiment.js?v=20261103-r1";
+import { orientationPupitre, orientationLivre, enRepere } from "./poses.js?v=20261103-r1";
+import { batirPlan, creerCiel } from "./rendu-plan.js?v=20261103-r1";
+import { tx as mot } from "./textes.js?v=20261103-r1";
+import { quad, box, boite, wall, cylinder, line, circle, frameLines, rectLines, enDeux } from "./geometrie.js?v=20261103-r1";
 
 const TAU = Math.PI * 2;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -30,13 +33,15 @@ const font = name => { try { return getComputedStyle(document.body).getPropertyV
 const BG = [6 / 255, 4 / 255, 11 / 255];
 const MUR = [0.075, 0.05, 0.1], SOCLE = [0.06, 0.045, 0.085], BOIS = [0.085, 0.06, 0.07], NOIR = [0.035, 0.03, 0.045];
 const salleDe = (x, z) => SALLES.find(s => x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1);
-const lumiere = s => token(s.lumiere || s.teinte);
+const lumiere = s => token(s.lumiere || s.teinte || "--accent");
 
 // ---------- Shaders ----------
 const SOLID_VS = `attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute float aEmit;
 uniform mat4 uVP; varying vec3 vW, vN, vC; varying float vE;
 void main() { vW = aPos; vN = aNorm; vC = aCol; vE = aEmit; gl_Position = uVP * vec4(aPos, 1.0); }`;
-// Walls and furniture: lit from above, brighter near the floor, a little rim, lost in the fog far away.
+// Walls and furniture: lit from above, brighter near the floor, a little rim, lost in the fog far away. (D170 (d) 261: for any plan but today's, the walls also take
+// the sky's main light: a direction and a colour, `uSun` and `uSunCol`, and a factor on their own light, `uAmb`; rendu.ciel(etat) sets them, and without it they are
+// 0 and 1: the same image as without them.)
 const POOLS = `uniform vec4 uPool[NPOOL]; uniform vec3 uPoolCol[NPOOL];
 vec3 pools(vec3 w, float lift) {
   vec3 c = vec3(0.0);
@@ -54,6 +59,8 @@ void main() {
   float d = length(uEye - vW);
   gl_FragColor = vec4(mix(c, uFog, 1.0 - exp(-uDens * uDens * d * d)), 1.0);
 }`;
+const SOLID_FS_SOLEIL = SOLID_FS.replace("uniform vec3 uEye, uFog; uniform float uDens;", "uniform vec3 uEye, uFog, uSun, uSunCol, uAmb; uniform float uDens;")
+  .replace("vec3 c = vC * (0.55 + 0.45 * n.y) * (1.0 + 0.6 * clamp(1.0 - vW.y / 1.2, 0.0, 1.0));", "vec3 c = vC * (0.55 + 0.45 * n.y) * uAmb * (1.0 + 0.6 * clamp(1.0 - vW.y / 1.2, 0.0, 1.0)) + vC * uSunCol * max(dot(n, uSun), 0.0);");
 const FLOOR_VS = `attribute vec3 aPos; uniform mat4 uVP; varying vec3 vW;
 void main() { vW = aPos; gl_Position = uVP * vec4(aPos, 1.0); }`;
 // The floor: dark, a grid of a metre (brighter every four), the pools of light, a soft sheen toward the eye.
@@ -104,7 +111,9 @@ void main() { gl_FragColor = vec4(texture2D(uTex, vUV).rgb * uK, 1.0); }`;
 
 // ---------- Geometry ----------
 // The helpers (quad, box, boite, wall, cylinder, line, circle, frameLines, rectLines, enDeux) are in geometrie.js.
-const mapAt = n => [(n.x - 500) / 1000 * 4.2, n.kind === "core" ? 1.62 : 1.24 + (n.kind === "inscrit" ? -0.08 : 0), -11 + (n.y - 300) / 660 * 2.8];
+// The map stands where the plan puts the Aether work of type "carte" (today (0, -11)).
+const CARTE_OEUVRE = OEUVRES.find(o => o.type === "carte") || { x: 0, z: -11 };
+const mapAt = n => [CARTE_OEUVRE.x + (n.x - 500) / 1000 * 4.2, n.kind === "core" ? 1.62 : 1.24 + (n.kind === "inscrit" ? -0.08 : 0), CARTE_OEUVRE.z + (n.y - 300) / 660 * 2.8];
 const nodeColor = kind => token({ core: "--acc-aether", noyau: "--acc-writing", code: "--acc-dev", future: "--acc-worlds-text", vision: "--acc-worlds-text", inscrit: "--dim" }[kind] || "--paper");
 
 // ---------- Signs: text drawn once into a canvas, then a texture ----------
@@ -139,17 +148,17 @@ function ecranCanvas(SERIF, MONO, SANS, teinte) {
   x.fillStyle = "rgba(255,255,255,.06)"; x.fillRect(0, 0, 1280, 64);
   x.textBaseline = "middle"; x.fillStyle = "#f6eef2";
   x.font = `500 22px ${MONO}`; x.letterSpacing = "5px"; x.fillText("YOSULJIN", 48, 32);
-  x.fillStyle = t; x.fillText("GAME DEVELOPMENT", 980, 32);
+  x.fillStyle = t; x.fillText(mot("GAME DEVELOPMENT"), 980, 32);
   // The page itself.
   x.textBaseline = "alphabetic"; x.letterSpacing = "6px"; x.font = `500 22px ${MONO}`; x.fillStyle = t;
-  x.fillText("JEU VIDÉO · TITRE PROVISOIRE", 96, 190);
+  x.fillText(mot("JEU VIDÉO · TITRE PROVISOIRE"), 96, 190);
   x.letterSpacing = "0px"; x.font = `400 190px ${SERIF}`; x.fillStyle = "#f6eef2"; x.fillText("Frame", 88, 360);
-  x.font = `italic 400 48px ${SERIF}`; x.fillStyle = "rgba(246,238,242,.72)"; x.fillText("Mon premier jeu vidéo.", 96, 432);
+  x.font = `italic 400 48px ${SERIF}`; x.fillStyle = "rgba(246,238,242,.72)"; x.fillText(mot("Mon premier jeu vidéo."), 96, 432);
   x.font = `400 28px ${SANS}`; x.fillStyle = "rgba(246,238,242,.62)";
-  x.fillText("Pas encore commencé.", 96, 492);
+  x.fillText(mot("Pas encore commencé."), 96, 492);
   // Where the store's button will be: no link, no logo, only the words of the pages ("il sortira sur Steam").
   x.strokeStyle = t; x.lineWidth = 3; x.strokeRect(96, 548, 520, 72);
-  x.font = `500 24px ${MONO}`; x.letterSpacing = "6px"; x.fillStyle = t; x.fillText("IL SORTIRA SUR STEAM", 132, 594);
+  x.font = `500 24px ${MONO}`; x.letterSpacing = "6px"; x.fillStyle = t; x.fillText(mot("IL SORTIRA SUR STEAM"), 132, 594);
   // The frame of a game: corners, as in the menu's sigil.
   x.strokeStyle = "rgba(92,240,189,.55)"; x.lineWidth = 4;
   for (const [cx, cy, sx, sy] of [[760, 160, 1, 1], [1184, 160, -1, 1], [760, 600, 1, -1], [1184, 600, -1, -1]]) {
@@ -160,6 +169,7 @@ function ecranCanvas(SERIF, MONO, SANS, teinte) {
 }
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const COUCHES_VIVANTES = ["solid", "glass", "points"];
 
 /**
  * Returns the drawing, or null without WebGL.
@@ -182,7 +192,7 @@ export function createRendu(canvas, options = {}) {
   // ---------- Building the static geometry ----------
   const solid = [], glass = [], lines = [], points = [], floors = [], signs = [], images = [];
   const pools = [];
-  const pool = (x, z, r, k, col) => pools.push({ x, z, r, k, col });
+  const pool = (x, z, r, k, col, groupe) => pools.push({ x, z, r, k, col, groupe });      // groupe: "soir" (follows the lamps) or "jour" (the sky's light), else fixed
   const sign = (texts, center, right, h, col, more = {}) => signs.push({ lines: texts, center, right, h, col, ...more });
   const titre = (t, size = 96) => ({ text: t, family: SERIF, size });
   const sous = (t, size = 22) => ({ text: t, family: MONO, size, weight: 500, spacing: "4px", alpha: 0.75 });
@@ -191,7 +201,20 @@ export function createRendu(canvas, options = {}) {
   const point = (x, y, z, c, a, s) => points.push(x, y, z, c[0], c[1], c[2], a, s);
 
   // Floors, one per room, with its grid's hue (its own light, when it has one).
-  for (const s of SALLES) floors.push({ s, data: new Float32Array([s.x0, 0, s.z0, s.x1, 0, s.z0, s.x1, 0, s.z1, s.x0, 0, s.z0, s.x1, 0, s.z1, s.x0, 0, s.z1]), grid: lumiere(s) });
+  // A passage's grid is fainter and an open-air space's fainter still, on a lighter ground (kinds that today's plan does not have).
+  const GRILLE = { contenu: 1, transit: 0.7, exterieur: 0.35 }, SOL_DEHORS = [0.05, 0.055, 0.045];
+  for (const s of SALLES) floors.push({ s, data: new Float32Array([s.x0, 0, s.z0, s.x1, 0, s.z0, s.x1, 0, s.z1, s.x0, 0, s.z0, s.x1, 0, s.z1, s.x0, 0, s.z1]), grid: lumiere(s).map(v => v * (GRILLE[s.genre] ?? 1)), base: s.genre === "exterieur" ? SOL_DEHORS : null });
+  // The hues and the map's nodes are the drawing's, whatever the plan: the frame reads them.
+  const accent = token("--accent"), sakura = token("--sakura"), gold = token("--acc-aether"), ecriture = token("--acc-writing");
+  const nodes = new Map(CARTE.noeuds.map(n => [n.id, { ...n, at: mapAt(n), col: nodeColor(n.kind) }]));
+  // Another plan than today's is drawn from its data (rendu-plan.js); today's keeps its hand-made furniture, below, with the very same calls as before.
+  // What the hour binds (the lamps, the panes, the stars) is kept apart in `vivant` (D170 (d) 261) and rewritten in place by rendu.ciel(etat).
+  const vivant = { solid: [], glass: [], points: [], regimes: { solid: [], glass: [], points: [] } };
+  if (!PLAN_D_AUJOURDHUI) batirPlan({
+    solid, glass, lines, points, images, pool, sign, surMur, point, token, lumiere, titre, sous, nodes, carteLiens: CARTE.liens, vivant,
+    couleurs: { MUR, SOCLE, BOIS, NOIR }, SERIF, MONO, ecranCanvas: teinte => ecranCanvas(SERIF, MONO, SANS, teinte),
+  });
+  else {
   // Walls, then what is above each door; their lit edges, on each face, in the light of the room it faces.
   for (const [x0, z0, x1, z1] of MURS) {
     wall(solid, x0, z0, x1, z1, 0, MURS_HAUT, EPAISSEUR, MUR);
@@ -205,7 +228,6 @@ export function createRendu(canvas, options = {}) {
       line(lines, [x0 + ox, MURS_HAUT - 0.02, z0 + oz], [x1 + ox, MURS_HAUT - 0.02, z1 + oz], col, 0.22);
     }
   }
-  const accent = token("--accent"), sakura = token("--sakura"), gold = token("--acc-aether");
   for (const p of PORTES) {
     wall(solid, p.x0, p.z0, p.x1, p.z1, PORTE_HAUT, MURS_HAUT, EPAISSEUR, MUR);
     const room = SALLES.find(s => s.id === p.vers), col = token(room.teinte);
@@ -218,7 +240,7 @@ export function createRendu(canvas, options = {}) {
     const aether = room.id === "aether";
     surMur([{ text: aether ? "AETHER" : room.nom.toUpperCase(), family: SERIF, size: 96 }, sous(room.sous || "", 22)],
       mx + hx * d, 3.45, mz + hz * d, hx, hz, aether ? 0.62 : 0.5, col);
-    surMur([{ text: "LE HALL", family: MONO, size: 40, weight: 500, spacing: "8px" }], mx - hx * d, 3.3, mz - hz * d, -hx, -hz, 0.2, accent);
+    surMur([{ text: mot("LE HALL"), family: MONO, size: 40, weight: 500, spacing: "8px" }], mx - hx * d, 3.3, mz - hz * d, -hx, -hz, 0.2, accent);
   }
 
   // ---------- Aether: the map, a round plinth and a table of light, its nodes and links (aether.html's map) ----------
@@ -227,7 +249,6 @@ export function createRendu(canvas, options = {}) {
   circle(lines, 0, 1.06, -11, 2.25, gold, 0.25);
   circle(lines, 0, 0.02, -11, 1.6, gold, 0.35);
   pool(0, -11, 4.5, 0.42, gold);
-  const nodes = new Map(CARTE.noeuds.map(n => [n.id, { ...n, at: mapAt(n), col: nodeColor(n.kind) }]));
   for (const [a, b] of CARTE.liens) {
     const A = nodes.get(a), B = nodes.get(b);
     line(lines, A.at, B.at, A.id === "lumina" || B.id === "lumina" ? gold : A.col, 0.55);
@@ -267,7 +288,7 @@ export function createRendu(canvas, options = {}) {
       line(lines, [x0 + fx, 2.15, z0 + fz], [x1 + fx, 2.15, z1 + fz], col, 0.18);
       pool(o.x + o.nx * 1.2, o.z + o.nz * 1.2, 2.2, 0.28, col);
       surMur([{ text: o.nom, family: SERIF, size: 72 }, sous(o.sous)], o.x + o.nx * 0.08, 2.62, o.z + o.nz * 0.08, o.nx, o.nz, 0.5, [1, 1, 1]);
-      surMur([{ text: "REGARDER", family: MONO, size: 22, weight: 500, spacing: "5px", alpha: 0.7 }], o.x + o.nx * 0.08, 1.2, o.z + o.nz * 0.08, o.nx, o.nz, 0.1, col);
+      surMur([{ text: mot("REGARDER"), family: MONO, size: 22, weight: 500, spacing: "5px", alpha: 0.7 }], o.x + o.nx * 0.08, 1.2, o.z + o.nz * 0.08, o.nx, o.nz, 0.1, col);
     }
   }
   // The names of the map's nodes, small, turning toward the eye.
@@ -279,18 +300,18 @@ export function createRendu(canvas, options = {}) {
   // ---------- The hall: its title over the Aether door, in view from the arrival; a word of the lexicon ----------
   pool(0, 6, 6.5, 0.22, accent);
   pool(0, -1.2, 2.6, 0.3, gold);
-  sign([{ text: "YOSULJIN", family: SERIF, size: 120 }, { text: "LE MUSÉE · ENTRE LES MONDES", family: MONO, size: 26, weight: 500, spacing: "6px", alpha: 0.8 }],
+  sign([{ text: "YOSULJIN", family: SERIF, size: 120 }, { text: mot("LE MUSÉE · ENTRE LES MONDES"), family: MONO, size: 26, weight: 500, spacing: "6px", alpha: 0.8 }],
     [0, MURS_HAUT + 0.58, 0.4], [1, 0, 0], 0.85, sakura);
   surMur([{ text: "世界之間", family: '"Yosuljin Hanzi", serif', size: 120 }], 0, 3.0, 11.83, 0, -1, 0.5, sakura, { faible: true });
   // Each room's name, high on its far wall: read from the door; come close, it rises to the top of the view and fades
   // there, under the site's bar and the chips.
   const haut = { haut: true };
-  surMur([titre("AETHER", 130), sous("LUMINA ET CE QUI LA CONSTRUIT", 24)], 0, 3.62, -21.83, 0, 1, 0.78, gold, haut);
-  const jeux = token("--acc-games"), mondes = token("--acc-worlds-text"), ecriture = token("--acc-writing"), rouge = token("#ff3a2a");
-  surMur([titre("GAME DEVELOPMENT"), sous("MES JEUX VIDÉO")], 16.83, 3.15, 3.1, -1, 0, 0.62, jeux, haut);
-  surMur([titre("MONDES"), sous("MES AUTRES PROJETS")], 16.83, 3.15, 9.6, -1, 0, 0.62, mondes, haut);
-  surMur([titre("PHOTOGRAPHIE"), sous("LA CHAMBRE NOIRE")], -16.83, 3.4, 3.1, 1, 0, 0.62, rouge, haut);
-  surMur([titre("ÉCRITURE"), sous("LA BIBLIOTHÈQUE")], -16.83, 3.4, 9.6, 1, 0, 0.62, ecriture, haut);
+  surMur([titre("AETHER", 130), sous(mot("LUMINA ET CE QUI LA CONSTRUIT"), 24)], 0, 3.62, -21.83, 0, 1, 0.78, gold, haut);
+  const jeux = token("--acc-games"), mondes = token("--acc-worlds-text"), rouge = token("#ff3a2a");
+  surMur([titre(mot("GAME DEVELOPMENT")), sous(mot("MES JEUX VIDÉO"))], 16.83, 3.15, 3.1, -1, 0, 0.62, jeux, haut);
+  surMur([titre(mot("MONDES")), sous(mot("MES AUTRES PROJETS"))], 16.83, 3.15, 9.6, -1, 0, 0.62, mondes, haut);
+  surMur([titre(mot("PHOTOGRAPHIE")), sous(mot("LA CHAMBRE NOIRE"))], -16.83, 3.4, 3.1, 1, 0, 0.62, rouge, haut);
+  surMur([titre(mot("ÉCRITURE")), sous(mot("LA BIBLIOTHÈQUE"))], -16.83, 3.4, 9.6, 1, 0, 0.62, ecriture, haut);
 
   // ---------- Game Development: the desk, the PC, Frame on the screen, the chair ----------
   {
@@ -361,7 +382,7 @@ export function createRendu(canvas, options = {}) {
     box(solid, bx0, 0, bz0, bx1, 0.9, bz1, NOIR);
     line(lines, [bx1 + 0.002, 0.9, bz0], [bx1 + 0.002, 0.9, bz1], rouge, 0.5);
     // Facing the bench (west), the left is the south: developer, stop, fixer, as one works.
-    const cuves = ["FIXATEUR", "ARRÊT", "RÉVÉLATEUR"];
+    const cuves = ["FIXATEUR", "ARRÊT", "RÉVÉLATEUR"].map(mot);
     cuves.forEach((nom, i) => {
       const z0 = 1.35 + i * 1.3, z1 = z0 + 0.9;
       box(solid, -16.62, 0.9, z0, -16.08, 0.97, z0 + 0.03, [0.12, 0.1, 0.12]);
@@ -441,6 +462,8 @@ export function createRendu(canvas, options = {}) {
     pool(-12.6, 9.6, 4.6, 0.14, ecriture);
   }
 
+  }
+
   // ---------- Dust in the light, still ----------
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -456,7 +479,7 @@ export function createRendu(canvas, options = {}) {
   // The settings are handed as a read-only view: a graft reads them, rendu.reglage() (which clamps) is the only way to change one.
   const reglagesVue = {};
   for (const k of Object.keys(reglages)) Object.defineProperty(reglagesVue, k, { enumerable: true, get: () => reglages[k] });
-  const api = { hauteur: _id => MURS_HAUT, palier, qa: typeof opt.qa === "function" ? opt.qa : () => false, reglages: reglagesVue };
+  const api = { hauteur: id => (PLAN_D_AUJOURDHUI ? MURS_HAUT : (SALLES.find(s => s.id === id) || { h: MURS_HAUT }).h), palier, qa: typeof opt.qa === "function" ? opt.qa : () => false, reglages: reglagesVue };
   const avertis = new Set();
   const avertir = (cle, texte, e) => { if (avertis.has(cle)) return; avertis.add(cle); try { console.warn(`[musee] ${texte}`, e && e.message ? e.message : e); } catch {} };
 
@@ -467,19 +490,27 @@ export function createRendu(canvas, options = {}) {
     return !best || d < best.d ? { s, d } : best;
   }, null).s;
   for (const f of floors) f.pools = pools.filter(p => enSalle(p) === f.s);
-  const NPOOL = Math.max(1, Math.min(14, Math.max(...floors.map(f => f.pools.length))));
+  const groupes = [];     // the pools that follow an hour: { f, i, p }
+  // A floor reads up to 16 pools (the plan of 3 November asks Aether for 16); one that asked for more keeps its strongest (k × r²) and says so, never the first ones.
+  const NPOOL = Math.max(1, Math.min(16, Math.max(...floors.map(f => f.pools.length))));
+  let flaquesPerdues = 0;
   for (const f of floors) {
     f.poolArr = new Float32Array(NPOOL * 4); f.poolCol = new Float32Array(NPOOL * 3);
     for (let i = 0; i < NPOOL; i++) f.poolArr[i * 4 + 2] = 1;   // an unused pool: radius 1, no light (never a division by zero)
-    f.pools.slice(0, NPOOL).forEach((p, i) => { f.poolArr.set([p.x, p.z, p.r, p.k], i * 4); f.poolCol.set(p.col, i * 3); });
+    if (f.pools.length > NPOOL) { f.pools = [...f.pools].sort((p, q) => q.k * q.r * q.r - p.k * p.r * p.r); flaquesPerdues += f.pools.length - NPOOL; avertir(`pools:${f.s.id}`, `${f.s.id}: ${f.pools.length} pools of light asked, ${NPOOL} drawn (the strongest)`); }
+    f.pools.slice(0, NPOOL).forEach((p, i) => { f.poolArr.set([p.x, p.z, p.r, p.k], i * 4); f.poolCol.set(p.col, i * 3); if (p.groupe) groupes.push({ f, i, p }); });
   }
-  const progSolid = program(gl, SOLID_VS, SOLID_FS), progFloor = program(gl, FLOOR_VS, FLOOR_FS, `#define NPOOL ${NPOOL}\n`), progLine = program(gl, LINE_VS, LINE_FS);
+  const progSolid = program(gl, SOLID_VS, PLAN_D_AUJOURDHUI ? SOLID_FS : SOLID_FS_SOLEIL), progFloor = program(gl, FLOOR_VS, FLOOR_FS, `#define NPOOL ${NPOOL}\n`), progLine = program(gl, LINE_VS, LINE_FS);
   const progGlass = program(gl, SOLID_VS, GLASS_FS), progPoint = program(gl, POINT_VS, POINT_FS), progText = program(gl, TEXT_VS, TEXT_FS), progImage = program(gl, TEXT_VS, IMAGE_FS);
   for (const p of [progSolid, progFloor, progLine, progGlass, progPoint, progText, progImage]) p.finish();
   const solidBuf = buffer(gl, new Float32Array(solid)), solidN = solid.length / 10;
   const glassBuf = buffer(gl, new Float32Array(glass)), glassN = glass.length / 10;
   const lineBuf = buffer(gl, new Float32Array(lines)), lineN = lines.length / 7;
   const pointBuf = buffer(gl, new Float32Array(points)), pointN = points.length / 8;
+  // The sky (D170 (d) 261): the state the page hands in, and the three small buffers of what the hour binds (only for a plan that has such things).
+  const C = creerCiel(vivant, { fond: BG, brume: BG });
+  const vivN = { solid: C.solid.length / 10, glass: C.glass.length / 10, points: C.points.length / 8 };
+  const vivBuf = { solid: vivN.solid ? buffer(gl, C.solid, gl.DYNAMIC_DRAW) : null, glass: vivN.glass ? buffer(gl, C.glass, gl.DYNAMIC_DRAW) : null, points: vivN.points ? buffer(gl, C.points, gl.DYNAMIC_DRAW) : null };
   for (const f of floors) f.buf = buffer(gl, f.data);
   const cornerBuf = buffer(gl, new Float32Array([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, -0.5, 0.5, 0.5, -0.5, 0.5]));
   const DYN = 600, dynArr = new Float32Array(DYN * 8), dynBuf = buffer(gl, dynArr, gl.DYNAMIC_DRAW);
@@ -597,12 +628,26 @@ export function createRendu(canvas, options = {}) {
     gl.uniformMatrix4fv(p.u.uVP, false, VP);
     if (p.u.uEye) gl.uniform3f(p.u.uEye, eye[0], eye[1], eye[2]);
     if (p.u.uDens) gl.uniform1f(p.u.uDens, DENS);
-    if (p.u.uFog) gl.uniform3f(p.u.uFog, BG[0], BG[1], BG[2]);
+    if (p.u.uFog) gl.uniform3f(p.u.uFog, C.brume[0], C.brume[1], C.brume[2]);
+    if (p.u.uSun) { gl.uniform3f(p.u.uSun, C.soleil[0], C.soleil[1], C.soleil[2]); gl.uniform3f(p.u.uSunCol, C.soleilCol[0], C.soleilCol[1], C.soleilCol[2]); gl.uniform3f(p.u.uAmb, C.ambiance[0], C.ambiance[1], C.ambiance[2]); }
   }
+  /** The state of the sky, from the page's clock: see creerCiel (rendu-plan.js). It rewrites arrays in place, allocates nothing, and returns whether anything changed. */
+  function ciel(etat) {
+    if (!C.ciel(etat)) return false;
+    for (const g of groupes) g.f.poolArr[g.i * 4 + 3] = g.p.k * (g.p.groupe === "soir" ? C.lampes : C.jour);
+    return true;
+  }
+  /** The model-maker's lamp on its arm (D170 (d) 261): hour `heure` (null: the visit's own sky); false when the plan has no such lamp. */
+  function lampe(i, heure) { return C.lampe(i, heure); }
 
   // The book's places (batiment.js: the shelf's book, the lectern).
-  const livre = OEUVRES.find(o => o.id === "livre"), pupitre = OEUVRES.find(o => o.id === "pupitre");
+  const livre = OEUVRES.find(o => o.id === "livre") || { x: 0, y: 1, z: 0 }, pupitre = OEUVRES.find(o => o.id === "pupitre") || { x: 0, z: 0 };
   const COUV = [0.42, 0.12, 0.38], PAGES = [0.95, 0.9, 0.86];
+  // Which way they face (D170 (d) 233): the reader stands on the side `ep` of the lectern (east in today's museum), the book's spine looks toward `ed`.
+  // For those two axes the numbers below are the ones written by hand before, term for term.
+  const monde = { decor: DECOR, arrivees: ARRIVEES, meubles: MEUBLES, salleDe: salleEn };
+  const ep = orientationPupitre(pupitre, monde), ed = orientationLivre(livre, monde);
+  const pt = (x, z, e, u, v) => enRepere(x, z, e, u, v);
 
   /**
    * One image. cam: { x, y, z, yaw, pitch }; etat: { t (seconds), almas: { x, y, z, parle }, chemin: [[x, z], …] or
@@ -616,7 +661,8 @@ export function createRendu(canvas, options = {}) {
     mat4.lookAt(V, eye, target, [0, 1, 0]);
     mat4.multiply(VP, P, V);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(BG[0], BG[1], BG[2], 1);
+    for (const couche of COUCHES_VIVANTES) if (C.sale[couche] && vivBuf[couche]) { gl.bindBuffer(gl.ARRAY_BUFFER, vivBuf[couche]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C[couche]); C.sale[couche] = false; }
+    gl.clearColor(C.fond[0], C.fond[1], C.fond[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
     if (gref.length) appeler("avant", cam, etat);
@@ -624,7 +670,10 @@ export function createRendu(canvas, options = {}) {
     // Floors, each with its pools.
     gl.useProgram(progFloor.p); uniforms(progFloor);
     gl.uniform3f(progFloor.u.uBase, 0.03, 0.022, 0.045);
+    let baseAutre = false;
     for (const f of floors) {
+      if (f.base) { gl.uniform3f(progFloor.u.uBase, f.base[0], f.base[1], f.base[2]); baseAutre = true; }
+      else if (baseAutre) { gl.uniform3f(progFloor.u.uBase, 0.03, 0.022, 0.045); baseAutre = false; }
       gl.uniform4fv(progFloor.u.uPool, f.poolArr); gl.uniform3fv(progFloor.u.uPoolCol, f.poolCol);
       gl.uniform3f(progFloor.u.uGrid, f.grid[0] * 0.5, f.grid[1] * 0.5, f.grid[2] * 0.5);
       attribs(gl, f.buf, [[progFloor.a.aPos, 3]]);
@@ -634,21 +683,25 @@ export function createRendu(canvas, options = {}) {
     gl.useProgram(progSolid.p); uniforms(progSolid);
     attribs(gl, solidBuf, [[progSolid.a.aPos, 3], [progSolid.a.aNorm, 3], [progSolid.a.aCol, 3], [progSolid.a.aEmit, 1]]);
     gl.drawArrays(gl.TRIANGLES, 0, solidN);
+    if (vivN.solid) { attribs(gl, vivBuf.solid, [[progSolid.a.aPos, 3], [progSolid.a.aNorm, 3], [progSolid.a.aCol, 3], [progSolid.a.aEmit, 1]]); gl.drawArrays(gl.TRIANGLES, 0, vivN.solid); }
     const book = [];
     if (etat.livre === "etagere") {
       // Standing on its shelf, its spine toward the room.
-      box(book, livre.x - 0.12, livre.y, livre.z - 0.035, livre.x + 0.07, livre.y + 0.26, livre.z + 0.035, COUV);
-      quad(book, [livre.x + 0.071, livre.y + 0.02, livre.z + 0.03], [livre.x + 0.071, livre.y + 0.02, livre.z - 0.03], [livre.x + 0.071, livre.y + 0.24, livre.z - 0.03], [livre.x + 0.071, livre.y + 0.24, livre.z + 0.03], [1, 0, 0], ecriture, 0.85);
+      const [a0x, a0z] = pt(livre.x, livre.z, ed, -0.12, -0.035), [a1x, a1z] = pt(livre.x, livre.z, ed, 0.07, 0.035);
+      box(book, Math.min(a0x, a1x), livre.y, Math.min(a0z, a1z), Math.max(a0x, a1x), livre.y + 0.26, Math.max(a0z, a1z), COUV);
+      const d1 = pt(livre.x, livre.z, ed, 0.071, 0.03), d2 = pt(livre.x, livre.z, ed, 0.071, -0.03);
+      quad(book, [d1[0], livre.y + 0.02, d1[1]], [d2[0], livre.y + 0.02, d2[1]], [d2[0], livre.y + 0.24, d2[1]], [d1[0], livre.y + 0.24, d1[1]], [ed[0], 0, ed[1]], ecriture, 0.85);
     } else if (etat.livre === "pupitre") {
       // Open on the lectern: two pages in a shallow V, lit.
       const lx = pupitre.x, lz = pupitre.z;
-      const p = (u, side) => [lx + 0.2 - u * 0.4, 0.995 + u * 0.144 + 0.012, lz + side * 0.27];
-      const m = u => [lx + 0.2 - u * 0.4, 0.995 + u * 0.144 + 0.004, lz];
-      quad(book, p(0, -1), m(0), m(1), p(1, -1), [0.3, 0.95, 0], PAGES, 0.85);
-      quad(book, m(0), p(0, 1), p(1, 1), m(1), [0.3, 0.95, 0], PAGES, 0.85);
+      const sur = (u, y, v) => { const [x, z] = pt(lx, lz, ep, u, v); return [x, y, z]; }, nv = [0.3 * ep[0], 0.95, 0.3 * ep[1]];
+      const p = (u, side) => sur(0.2 - u * 0.4, 0.995 + u * 0.144 + 0.012, side * 0.27);
+      const m = u => sur(0.2 - u * 0.4, 0.995 + u * 0.144 + 0.004, 0);
+      quad(book, p(0, -1), m(0), m(1), p(1, -1), nv, PAGES, 0.85);
+      quad(book, m(0), p(0, 1), p(1, 1), m(1), nv, PAGES, 0.85);
       // The cover, a little larger, under the pages.
-      const q = (u, side) => [lx + 0.215 - u * 0.43, 0.99 + u * 0.155 + 0.006, lz + side * 0.29];
-      quad(book, q(0, -1), q(0, 1), q(1, 1), q(1, -1), [0.3, 0.95, 0], COUV, 0.1);
+      const q = (u, side) => sur(0.215 - u * 0.43, 0.99 + u * 0.155 + 0.006, side * 0.29);
+      quad(book, q(0, -1), q(0, 1), q(1, 1), q(1, -1), nv, COUV, 0.1);
     } else if (etat.livre === "main") {
       // In the hand, low on the right of the view, turned toward the eye.
       const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), sp = Math.sin(cam.pitch);
@@ -714,6 +767,7 @@ export function createRendu(canvas, options = {}) {
     gl.useProgram(progGlass.p); uniforms(progGlass);
     attribs(gl, glassBuf, [[progGlass.a.aPos, 3], [progGlass.a.aNorm, 3], [progGlass.a.aCol, 3], [progGlass.a.aEmit, 1]]);
     gl.drawArrays(gl.TRIANGLES, 0, glassN);
+    if (vivN.glass) { attribs(gl, vivBuf.glass, [[progGlass.a.aPos, 3], [progGlass.a.aNorm, 3], [progGlass.a.aCol, 3], [progGlass.a.aEmit, 1]]); gl.drawArrays(gl.TRIANGLES, 0, vivN.glass); }
     gl.useProgram(progLine.p); uniforms(progLine);
     attribs(gl, lineBuf, [[progLine.a.aPos, 3], [progLine.a.aCol, 4]]);
     gl.drawArrays(gl.LINES, 0, lineN);
@@ -721,6 +775,7 @@ export function createRendu(canvas, options = {}) {
     gl.uniform1f(progPoint.u.uScale, scale);
     attribs(gl, pointBuf, [[progPoint.a.aPos, 3], [progPoint.a.aCol, 4], [progPoint.a.aSize, 1]]);
     gl.drawArrays(gl.POINTS, 0, pointN);
+    if (vivN.points) { attribs(gl, vivBuf.points, [[progPoint.a.aPos, 3], [progPoint.a.aCol, 4], [progPoint.a.aSize, 1]]); gl.drawArrays(gl.POINTS, 0, vivN.points); }
 
     // What moves: the map's nodes breathing, AlmaS and her sparks, the way she shows, the visitor on the model.
     let n = 0;
@@ -728,8 +783,9 @@ export function createRendu(canvas, options = {}) {
     const t = etat.t;
     for (const nd of nodes.values()) {
       const k = nd.kind === "core" ? 0.42 : 0.16, pulse = calme ? 1 : 1 + 0.12 * Math.sin(t * 1.7 + nd.x * 0.01);
-      put(nd.at[0], nd.at[1], nd.at[2], nd.col, 1, k * 0.35 * pulse);
-      put(nd.at[0], nd.at[1], nd.at[2], nd.col, 0.3, k * pulse);
+      const ec = nd.eclat === undefined ? 1 : nd.eclat;      // a bead's lit state (the map's habit: rendu-plan.js)
+      put(nd.at[0], nd.at[1], nd.at[2], nd.col, 1 * ec, k * 0.35 * pulse);
+      put(nd.at[0], nd.at[1], nd.at[2], nd.col, 0.3 * ec, k * pulse);
     }
     if (etat.almas) {
       const a = etat.almas, bob = calme ? 0 : Math.sin(t * 2.1) * 0.05, glow = a.parle && !calme ? 1 + 0.25 * Math.sin(t * 9) : 1;
@@ -752,7 +808,7 @@ export function createRendu(canvas, options = {}) {
       put(mx, MAQUETTE.y + 0.04, mz, sakura, 0.5, 0.09);
       for (let i = 1; i <= 3; i++) put(mx + fx * 0.025 * i, MAQUETTE.y + 0.04, mz + fz * 0.025 * i, [1, 1, 1], 0.5 - i * 0.12, 0.012);
     }
-    if (etat.livre === "etagere") put(livre.x + 0.1, livre.y + 0.13, livre.z, ecriture, 0.5 + (calme ? 0 : 0.25 * Math.sin(t * 2.4)), 0.22);
+    if (etat.livre === "etagere") put(livre.x + ed[0] * 0.1, livre.y + 0.13, livre.z + ed[1] * 0.1, ecriture, 0.5 + (calme ? 0 : 0.25 * Math.sin(t * 2.4)), 0.22);
     if (etat.livre === "pupitre") put(pupitre.x, 1.2, pupitre.z, [1, 0.95, 0.9], 0.35, 0.8);
     if (etat.chemin && etat.chemin.length > 1) {
       // The way: dots on the floor from the visitor to where AlmaS leads, flowing toward it.
@@ -805,5 +861,5 @@ export function createRendu(canvas, options = {}) {
     gref.length = 0;
     try { gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch {}
   }
-  return { size, frame, projeter, destroy, gl, palier, greffons, reglage, reglages: reglagesVue };
+  return { size, frame, projeter, destroy, ciel, lampe, gl, palier, greffons, reglage, reglages: reglagesVue, flaquesPerdues, flaquesLues: NPOOL };
 }

@@ -6,7 +6,7 @@
 // M9). The second builds nodes from a context it is given (the real one or the bench's fake): it reads nothing of the page,
 // and it imports nothing of the sound layer (the layer hands it its context and its outputs).
 // EVERY NUMBER BELOW IS A STARTING VALUE, tied to SPEC-son-musee.md 4.7; the bench's M7 to M9 measure it.
-import { centrePorte } from "./acoustique.js?v=20261025-r28";
+import { centrePorte, sourcesDeVie } from "./acoustique.js?v=20261103-r1";
 
 // ---------- Constants ----------
 export const PAN_MAX = 0.6;               // the pan never goes past +-0.6 (an equal-power gap of 9.8 dB, about a real head)
@@ -82,7 +82,7 @@ export function gainsStereo(pan) {
  * centre line), or null for a room without a door.
  */
 export function sourceDePorte(salleOrigine, cam) {
-  const p = centrePorte(salleOrigine);
+  const p = centrePorte(salleOrigine, cam.x, cam.z);     // the door that joins that room to the one the visitor is in (any two rooms)
   if (!p) return null;
   const lateral = Math.abs((cam.x - p.x) * -p.nz + (cam.z - p.z) * p.nx);
   return { x: p.x, z: p.z, dansAxe: lateral <= PORTE_AXE * p.demiLargeur + 1e-9 };
@@ -225,7 +225,7 @@ export function creerEmetteur(ctx, { palier = 2, sortieSec, envoi = null, hrtf =
     get noeuds() { return 5 + (emDel ? 1 : 0); },
     /**
      * Places the emitter for the source `source` = { x, y?, z, ref?, coupure? } seen from `cam` = { x, z, yaw } at the audio time t.
-     * `ref` is the reference distance of the gain by distance (absent: no distance law, as for a leak); `coupure` (Hz, optional) is a
+     * `ref` is the reference distance of the gain by distance (absent: no distance law, as for a leak); `gain` (linear, optional) is what a wall or a window takes off (murs.js occlusion); `coupure` (Hz, optional) is a
      * second low-pass ceiling (the door's). mode: "doux" (default: at most every 50 ms, only on a change over the thresholds,
      * by setTargetAtTime), "debut" (at once: a new sound), "saut" (in 30 ms: the caller saw a jump of more than 0.6 m).
      * The first placement after occuper() is always "debut". A placement that follows saut(t) within 100 ms (the new place, told after
@@ -239,7 +239,7 @@ export function creerEmetteur(ctx, { palier = 2, sortieSec, envoi = null, hrtf =
       const dist = Math.max(v.d, 0.05);
       const pos = positionTete(source, v);                       // never right inside the head
       const fc = Math.min(coupureDos(v.az), source.coupure > 0 ? source.coupure : Infinity);
-      cible = { pan: panDe(v.az), fc, gain: gainDistance(dist, source.ref), x: pos.x, y: pos.y, z: pos.z };
+      cible = { pan: panDe(v.az), fc, gain: gainDistance(dist, source.ref) * (source.gain > 0 ? source.gain : 1), x: pos.x, y: pos.y, z: pos.z };
       cibleT = t;
       if (aInitialiser) { aInitialiser = false; mode = "debut"; }
       else if (mode === "doux" && sautEnAttente && t - sautT >= -1e-6 && t - sautT <= FENETRE_SAUT) mode = "saut";   // saut() told the jump before this new place
@@ -365,4 +365,100 @@ export function choisirEmetteur(liste, pos, t, duree) {
   if (!choix) return null;
   choix.occuper(t, duree, pos);
   return choix;
+}
+
+// ---------- The life of the building: when each small sound happens (D170 (d) 276) ----------
+// Pure: a scheduler that is given the clock (seconds, any origin: the audio clock live, a counter in a test) and the camera, and answers what is due. It plays nothing; espace.js renders
+// each event (chocs.js rendreVie) and puts it in the room. Few sounds, far, never twice in a row, nothing in the nine seconds that follow the street door.
+export const VIE_REGLES = {
+  coupeDepart: 2.1,                 // s after the start: the street is cut and the latch falls
+  silenceApres: 9,                  // s of silence once the street is cut ("then nine seconds of silence")
+  ecartMin: 14,                     // s between two sounds of the life, whatever they are
+  radiateur: { tous: [90, 240], distMin: 5 },          // a few ticks; at least 5 m away ("very far"); there are two of them in the plan, so not often (D170 (d) 285)
+  tuyau: { tous: [180, 420], distMin: 5 },
+  descente: { tous: [20, 45], pluieMin: 0.15, distMin: 3 },     // water in a downpipe, on rainy days only
+  porte: { fois: [1, 2], premier: [70, 260], entre: [100, 260], distMin: 12, essais: 4 },     // a door shutting far away, once or twice a visit
+  goutte: { tous: [30, 90], entreEcarts: 5, distMax: 20 },      // the darkroom's drop: 30 to 90 s, never the same gap twice, and two gaps in a row at least 5 s apart
+};
+/**
+ * The life of the building. `sources` is acoustique.js sourcesDeVie() (a plan without the key has none: the scheduler then answers nothing, ever). `hasard` returns [0, 1).
+ * demarrer(t) starts the visit's clock; avancer(t, { cam: { x, z }, pluie: 0..1 }) returns the events due as [{ genre, x, z, salle, graine, niveauDb }] (none or one, the street door's
+ * latch apart); `genre` is one of chocs.js GENRES_VIE. Overdue by more than 5 s (the loop slept): everything starts again from now, nothing is played in a burst.
+ */
+const VIDE = Object.freeze([]), GENRES_ATTENDUS = ["radiateur", "tuyau", "descente", "porte", "goutte"];       // the genres the scheduler waits for (looked at without making a key list)
+export function creerVie({ sources = sourcesDeVie(), hasard = Math.random, regles = VIE_REGLES } = {}) {
+  const S = sources || {}, actif = !!S.actif, R = regles;
+  const tirer = ([a, b]) => a + (b - a) * hasard(), graine = () => 1 + Math.floor(hasard() * 2147483646);
+  const dist = (p, cam) => (cam && fini(cam.x) && fini(cam.z) ? Math.hypot(p.x - cam.x, p.z - cam.z) : Infinity);
+  let t0 = null, derniere = -Infinity, dernierGenre = null, libre = -Infinity, departFait = false, vu = null, portesRestantes = 0, essaisPorte = 0, derniereDescente = -1;
+  const prochain = {}, ecarts = [], graineDepart = graine();
+  const ecartGoutte = () => {                      // 30 to 90 s, different from every gap before it and by 5 s at least from the last one
+    for (let i = 0; i < 60; i++) {
+      const e = tirer(R.goutte.tous);
+      if (ecarts.every(p => Math.abs(e - p) >= 1e-6) && (!ecarts.length || Math.abs(e - ecarts[ecarts.length - 1]) >= R.goutte.entreEcarts)) { ecarts.push(e); return e; }
+    }
+    const e = R.goutte.tous[0] + (R.goutte.tous[1] - R.goutte.tous[0]) * ((ecarts.length * 0.61803398875) % 1); ecarts.push(e); return e;
+  };
+  const planifier = (genre, t) => { prochain[genre] = t + (genre === "goutte" ? ecartGoutte() : tirer(R[genre].tous)); };
+  const choisir = (liste, cam, distMin, exclure) => { const bons = liste.filter(p => dist(p, cam) >= distMin && p !== exclure); return bons.length ? bons[Math.min(bons.length - 1, Math.floor(hasard() * bons.length))] : null; };
+  return {
+    actif, get demarre() { return t0 !== null; }, graineDepart,
+    /** The ecarts of the drop so far (s), in order: the test reads them. */
+    get ecartsGoutte() { return ecarts.slice(); },
+    demarrer(t) {
+      if (!actif || t0 !== null || !fini(t)) return false;
+      t0 = t; vu = t; libre = t + R.coupeDepart + R.silenceApres;
+      planifier("goutte", t0);
+      if ((S.radiateurs || []).length) prochain.radiateur = libre + tirer([20, R.radiateur.tous[1] / 2]);
+      if ((S.tuyaux || []).length) prochain.tuyau = libre + tirer([60, R.tuyau.tous[1]]);
+      if ((S.descentes || []).length) prochain.descente = libre + tirer([5, 20]);
+      portesRestantes = (S.portes || []).length ? Math.round(R.porte.fois[0] + (R.porte.fois[1] - R.porte.fois[0]) * hasard()) : 0;
+      if (portesRestantes) prochain.porte = libre + tirer(R.porte.premier);
+      return true;
+    },
+    avancer(t, { cam = null, pluie = 0 } = {}) {
+      if (!actif || t0 === null || !fini(t)) return VIDE;
+      let sortie = VIDE;                                  // (nothing to say at most frames: no array is made for it)
+      if (t - vu > 5) for (const g of Object.keys(prochain)) if (prochain[g] < t - 5) { if (g === "porte") prochain[g] = t + tirer(R.porte.entre); else planifier(g, t); }
+      vu = t;
+      if (!departFait && S.porteRue && t >= t0) {
+        departFait = true; derniere = t; dernierGenre = "depart";
+        sortie = [{ genre: "depart", x: S.porteRue.x, z: S.porteRue.z, salle: S.porteRue.salle, graine: graineDepart, niveauDb: 0 }];
+      }
+      if (t < libre || t - derniere < R.ecartMin) return sortie;
+      let du = false; for (let i = 0; i < GENRES_ATTENDUS.length; i++) { const p = prochain[GENRES_ATTENDUS[i]]; if (p !== undefined && p <= t) { du = true; break; } }
+      if (!du) return sortie;
+      const dus = Object.keys(prochain).filter(g => prochain[g] <= t).sort((a, b) => prochain[a] - prochain[b]);
+      const genre = dus.find(g => g !== dernierGenre) || dus.find(g => g === "goutte") || (dus.length && t - derniere > 120 ? dus[0] : null);      // never twice in a row (a drop, 30 s apart at least, may follow itself)
+      if (!genre) return sortie;
+      let p = null, db = 0;
+      if (genre === "goutte") {
+        const g = S.gouttes || [];
+        p = g.find(q => dist(q, cam) <= R.goutte.distMax) || null;           // the gap is spent, heard or not
+        planifier("goutte", t);
+        if (!p) return sortie;
+      } else if (genre === "radiateur" || genre === "tuyau") {
+        p = choisir(genre === "radiateur" ? S.radiateurs : S.tuyaux, cam, R[genre].distMin);
+        if (!p) { prochain[genre] = t + tirer(R[genre].tous) / 2; return sortie; }
+        planifier(genre, t);
+      } else if (genre === "descente") {
+        if (!(pluie >= R.descente.pluieMin)) { prochain.descente = t + tirer([5, 12]); return sortie; }
+        const liste = S.descentes, i = (derniereDescente + 1 + Math.floor(hasard() * liste.length)) % liste.length;
+        p = liste[i]; derniereDescente = i;
+        if (dist(p, cam) < R.descente.distMin) { prochain.descente = t + tirer([5, 12]); return sortie; }
+        db = Math.max(-18, 20 * Math.log10(Math.min(1, Math.max(0.05, pluie))));
+        planifier("descente", t);
+      } else if (genre === "porte") {
+        const lointaines = (S.portes || []).filter(q => dist(q, cam) >= R.porte.distMin).sort((a, b) => dist(b, cam) - dist(a, cam));
+        p = lointaines.length ? lointaines[0] : null;
+        if (!p) { if (++essaisPorte >= R.porte.essais) { portesRestantes = 0; essaisPorte = 0; delete prochain.porte; } else prochain.porte = t + 10; return sortie; }
+        essaisPorte = 0;
+        if (--portesRestantes > 0) prochain.porte = t + tirer(R.porte.entre); else delete prochain.porte;
+      }
+      if (!p) return sortie;
+      derniere = t; dernierGenre = genre;
+      sortie = [{ genre, x: p.x, z: p.z, salle: p.salle, graine: graine(), niveauDb: db }];
+      return sortie;
+    },
+  };
 }

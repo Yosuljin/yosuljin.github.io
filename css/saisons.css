@@ -1,0 +1,62 @@
+/* Les saisons du site et le panneau des paramètres.
+   - Les teintes : js/saison.js pose sur <html> data-theme (la fête en cours, sinon la saison), data-saison, et pour une fête data-force
+     (1 au début de la fête, 2 à mi-chemin, 3 aux grands jours) ; ici, ces attributs changent les variables de teinte du site (styles.css, 02), que
+     les scripts du musée et du monde lisent aussi. Sans script, rien n'est posé : la version LITE sans script reste celle d'aujourd'hui.
+   - Le panneau : js/ui/parametres.js le construit ; ses styles sont ici. */
+
+/* ---------- Les teintes ---------- */
+/* PALETTES:debut (écrit par _outils/qa/saisons-langues-2026-11-02/mesure/palettes.mjs) */
+:root[data-theme="printemps"]{--accent:#ff6ba8;--rose:#ff94c4;--rose-2:#e05c9f;--sakura:#ffd9e9;--plum:#5a1b3a;--paper:#f6eff2;--muted:#c4adbb;--dim:#aa96a6;--phosphor:#fff5f9;--tint:255,130,185;--rgb-accent:255,107,168;--rgb-rose:255,148,196;--rgb-sakura:255,217,233;--rgb-phosphor:255,245,249}
+:root[data-theme="ete"]{--accent:#ff6f86;--rose:#ff9aa8;--rose-2:#e05c72;--sakura:#ffe0d6;--plum:#5a1a26;--paper:#f7efee;--muted:#c7adaf;--dim:#ad9799;--phosphor:#fff5f2;--tint:255,135,145;--rgb-accent:255,111,134;--rgb-rose:255,154,168;--rgb-sakura:255,224,214;--rgb-phosphor:255,245,242}
+:root[data-theme="automne"]{--accent:#f2796a;--rose:#f5a090;--rose-2:#cf5f56;--sakura:#f6d3c4;--plum:#521a1c;--paper:#f6ece8;--muted:#c8aaa4;--dim:#af9791;--phosphor:#fff1ec;--tint:240,130,115;--rgb-accent:242,121,106;--rgb-rose:245,160,144;--rgb-sakura:246,211,196;--rgb-phosphor:255,241,236}
+:root[data-theme="hiver"]{--accent:#d985c8;--rose:#ecaadd;--rose-2:#b866a8;--sakura:#f0d9ee;--plum:#3a1a4a;--paper:#f2eef6;--muted:#bfaec6;--dim:#a697ae;--phosphor:#fbf3fd;--tint:225,140,205;--rgb-accent:217,133,200;--rgb-rose:236,170,221;--rgb-sakura:240,217,238;--rgb-phosphor:251,243,253}
+:root[data-theme="halloween"][data-force="1"]{--accent:#f2796a;--rose:#f5a090;--rose-2:#cf5f56;--sakura:#f6d3c4;--plum:#521a1c;--paper:#f6ece8;--muted:#c8aaa4;--dim:#af9791;--phosphor:#fff1ec;--tint:240,130,115;--rgb-accent:242,121,106;--rgb-rose:245,160,144;--rgb-sakura:246,211,196;--rgb-phosphor:255,241,236}
+:root[data-theme="halloween"][data-force="2"]{--accent:#f28254;--rose:#f5a480;--rose-2:#cf6542;--sakura:#f6d6bc;--plum:#4e1b15;--paper:#f6ede6;--muted:#c9aea0;--dim:#af988a;--phosphor:#fff1e5;--tint:240,140,103;--rgb-accent:242,130,84;--rgb-rose:245,164,128;--rgb-sakura:246,214,188;--rgb-phosphor:255,241,229}
+:root[data-theme="halloween"]{--accent:#f28a3e;--rose:#f4a870;--rose-2:#cf6a2e;--sakura:#f6d9b4;--plum:#4a1c0e;--paper:#f6eee4;--muted:#c9b19c;--dim:#ae9883;--phosphor:#fff1de;--tint:240,150,90;--rgb-accent:242,138,62;--rgb-rose:244,168,112;--rgb-sakura:246,217,180;--rgb-phosphor:255,241,222}
+:root[data-theme="noel"][data-force="1"]{--accent:#d985c8;--rose:#ecaadd;--rose-2:#b866a8;--sakura:#f0d9ee;--plum:#3a1a4a;--paper:#f2eef6;--muted:#bfaec6;--dim:#a697ae;--phosphor:#fbf3fd;--tint:225,140,205;--rgb-accent:217,133,200;--rgb-rose:236,170,221;--rgb-sakura:240,217,238;--rgb-phosphor:251,243,253}
+:root[data-theme="noel"][data-force="2"]{--accent:#e0b070;--rose:#d0c1e6;--rose-2:#9483b6;--sakura:#eae5f4;--plum:#2b254a;--paper:#f0f1f7;--muted:#b7b6c8;--dim:#9b9caf;--phosphor:#f8f7fe;--tint:198,174,221;--rgb-accent:224,176,112;--rgb-rose:208,193,230;--rgb-sakura:234,229,244;--rgb-phosphor:248,247,254}
+:root[data-theme="noel"]{--accent:#e3be6a;--rose:#b4d8ee;--rose-2:#6f9fc4;--sakura:#e4f1f9;--plum:#1b2f4a;--paper:#eef3f7;--muted:#aebdc9;--dim:#8fa1b0;--phosphor:#f4faff;--tint:170,208,236;--rgb-accent:227,190,106;--rgb-rose:180,216,238;--rgb-sakura:228,241,249;--rgb-phosphor:244,250,255}
+/* PALETTES:fin */
+
+/* ---------- Le panneau des paramètres ---------- */
+.reglages-toggle{display:flex;align-items:center;justify-content:center;width:29px;height:29px;padding:0;border:1px solid var(--line);background:rgba(6,4,11,.5);color:var(--muted);cursor:pointer;position:relative;transition:border-color .3s,color .3s,background .3s}
+/* Une bande de 44 px de haut et de large, comme les autres boutons de la barre, sans changer le dessin. */
+.reglages-toggle::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.reglages-toggle:hover,.reglages-toggle:focus-visible,.reglages-toggle[aria-expanded="true"]{border-color:var(--rose);color:var(--rose)}
+/* Un petit globe (un cercle, un méridien, l'équateur) : la langue et la saison, c'est le monde où l'on lit. Il ne ressemble pas aux barres à curseurs de « Régler » (le son), à côté. */
+.reglages-icone{position:relative;display:block;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
+.reglages-icone i{position:absolute;display:block}
+.reglages-icone i:first-child{left:50%;top:-1px;bottom:-1px;width:7px;margin-left:-3.5px;border:1px solid currentColor;border-radius:50%;box-sizing:border-box}
+.reglages-icone i:last-child{left:-1px;right:-1px;top:50%;height:1px;margin-top:-.5px;background:currentColor}
+
+/* Le panneau est plein (le verre du site, sans transparence : le grand titre ne doit pas se lire derrière). Sur ordinateur il s'ouvre sous son bouton
+   (js/ui/parametres.js pose left et top d'après le bouton) ; au téléphone c'est une feuille qui monte du bas de l'écran. */
+.reglages-panneau{position:absolute;top:calc(100% - 10px);left:var(--gutter);z-index:2;box-sizing:border-box;width:min(372px,calc(100vw - 2 * var(--gutter,16px)));max-height:calc(100dvh - 100px);overflow:auto;padding:18px 18px 16px;border:1px solid var(--line);background:#08050e;color:var(--paper);box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 0 1px rgba(var(--tint),.04) inset;font:400 12px/1.5 var(--mono)}
+.reglages-panneau[hidden]{display:none}
+.reglages-titre{margin:0 0 14px;font:500 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.reglages-groupe{margin:0 0 16px;padding:0;border:0;min-width:0}
+.reglages-groupe>.reglages-etiquette{display:block;margin:0 0 8px;font:500 10px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--rose)}
+.reglages-choix{display:flex;flex-wrap:wrap;gap:6px}
+.reglages-option{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line-2);background:transparent;color:var(--muted);font:400 12px/1.2 var(--mono);letter-spacing:.04em;cursor:pointer;transition:border-color .25s,color .25s,background .25s}
+.reglages-option::before{content:"";flex:none;width:6px;height:6px;border:1px solid currentColor;box-sizing:border-box}
+.reglages-option:hover,.reglages-option:focus-visible{border-color:var(--rose);color:var(--paper)}
+.reglages-option[aria-pressed="true"]{border-color:var(--rose);color:var(--rose);background:rgba(var(--tint),.09)}
+.reglages-option[aria-pressed="true"]::before{background:currentColor}
+.reglages-note{margin:2px 0 0;font:400 11px/1.55 var(--mono);color:var(--dim)}
+@media (pointer:coarse){.reglages-option{min-height:44px}}
+@media (max-width:700px){
+  .reglages-panneau{position:fixed;top:auto!important;left:0!important;right:0;bottom:0;width:auto;max-height:min(82dvh,640px);padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;border-top-color:var(--rose);box-shadow:0 -18px 48px rgba(0,0,0,.6)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .reglages-panneau:not([hidden]){animation:reglagesOuvre .18s ease-out}
+}
+@media (min-width:701px){@keyframes reglagesOuvre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+@media (max-width:700px){@keyframes reglagesOuvre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}
+@media (forced-colors:active){
+  .reglages-option[aria-pressed="true"]{outline:2px solid Highlight}
+  .reglages-option[aria-pressed="true"]::before{background:Highlight}
+}
+
+/* ---------- Le chinois : la ponctuation pleine chasse des titres ---------- */
+/* js/langue.js enveloppe ，。、 des titres (h1, h2, h3) : à Taïwan ils sont centrés dans leur case, et sous un grand titre ils flottent loin du mot. On les tire contre lui. */
+.zh-ponct{margin-left:-.3em}

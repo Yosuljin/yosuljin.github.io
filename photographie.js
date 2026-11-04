@@ -8,6 +8,8 @@ const SIZES={single:"(max-width: 900px) calc(100vw - 32px), 410px",cover:"(max-w
 const canDialog=typeof HTMLDialogElement==="function"&&"showModal" in HTMLDialogElement.prototype;
 const qs=(s,p=document)=>p.querySelector(s);
 const qsa=(s,p=document)=>[...p.querySelectorAll(s)];
+// The texts this script writes go through Langue.t (js/langue.js) when the page has it; the French is the fallback ({n} is replaced).
+const LT={t:(cle,fr,vars)=>{const L=window.Langue;const s=L&&typeof L.t==="function"?L.t(cle,fr,vars):fr;return vars&&s===fr?s.replace(/\{(\w+)\}/g,(m,k)=>k in vars?String(vars[k]):m):s;}};
 const plural=(n,one,many)=>n+" "+(n>1?many:one);
 const list=v=>Array.isArray(v)?v:[];
 // Theme names are set in the serif, in sentence case like every name on the site (« Ville », not « VILLE »);
@@ -97,16 +99,16 @@ function renderThemes(){
   // Nothing to filter yet: the static theme labels stay, without dead buttons.
   if(!singles.length)return;
   const head=qs("#themes .photo-section-head");
-  if(head)head.after(h("p",{class:"photo-filter-hint",text:"Choisir un thème filtre les photos seules ci-dessous."}));
+  if(head)head.after(h("p",{class:"photo-filter-hint",text:LT.t("photo.theme.aide","Choisir un thème filtre les photos seules ci-dessous.")}));
   const counts=new Map();
   singles.forEach(p=>counts.set(p.theme,(counts.get(p.theme)||0)+1));
   grid.setAttribute("role","group");
-  grid.setAttribute("aria-label","Filtrer les photos seules par thème");
-  grid.replaceChildren(...[{id:"",label:"Tout",note:"toutes les images autonomes"},...themes].map((t,i)=>{
+  grid.setAttribute("aria-label",LT.t("photo.filtre.aria","Filtrer les photos seules par thème"));
+  grid.replaceChildren(...[{id:"",label:LT.t("photo.tout","Tout"),note:LT.t("photo.tout.note","toutes les images autonomes")},...themes].map((t,i)=>{
     const n=t.id?counts.get(t.id)||0:singles.length;
     // A filter is a glass tile that lights like a link (.a1, css/motifs.css); the chosen one stays lit.
     const b=h("button",{type:"button",class:"photo-theme a1","data-theme":t.id,"aria-pressed":String(t.id===activeTheme),"aria-controls":"photos-seules-galerie"},
-      h("span",{text:String(i).padStart(2,"0")}),h("b",{text:t.label}),h("i",{text:t.note}),h("em",{class:"photo-theme-count",text:plural(n,"IMAGE","IMAGES")}));
+      h("span",{text:String(i).padStart(2,"0")}),h("b",{text:t.label}),h("i",{text:t.note}),h("em",{class:"photo-theme-count",text:plural(n,LT.t("photo.image","IMAGE"),LT.t("photo.images","IMAGES"))}));
     b.addEventListener("click",()=>filter(t.id));
     return b;
   }));
@@ -119,8 +121,11 @@ function filter(id){
   qsa(".photo-single-grid>li").forEach(li=>{const ok=!id||li.dataset.theme===id;li.hidden=!ok;if(ok)shown++;});
   const status=qs("[data-filter-status]");
   if(!status)return;
-  const where=id?" dans le thème "+themeLabel(id):"";
-  status.textContent=shown?plural(shown,"photographie","photographies")+where+".":"Aucune photographie publiée"+where+" pour l’instant.";
+  const theme=id?themeLabel(id):"";
+  status.textContent=shown
+    ?(id?(shown>1?LT.t("photo.statut.plus.theme","{n} photographies dans le thème {theme}.",{n:shown,theme}):LT.t("photo.statut.un.theme","{n} photographie dans le thème {theme}.",{n:shown,theme}))
+        :(shown>1?LT.t("photo.statut.plus","{n} photographies.",{n:shown}):LT.t("photo.statut.un","{n} photographie.",{n:shown})))
+    :(id?LT.t("photo.statut.aucune.theme","Aucune photographie publiée dans le thème {theme} pour l’instant.",{theme}):LT.t("photo.statut.aucune","Aucune photographie publiée pour l’instant."));
 }
 
 function renderSeries(){
@@ -135,7 +140,7 @@ function renderSeries(){
     wrap.append(h("article",{class:"photo-series-entry",id:"serie-"+s.id,"aria-labelledby":"serie-"+s.id+"-titre"},
       opener(s.cover,collection,SIZES.cover,"photo-series-cover"),
       h("div",{class:"photo-series-copy"},
-        h("small",{text:[s.date,plural(s.photos.length,"IMAGE","IMAGES")].filter(Boolean).join(" · ")}),
+        h("small",{text:[s.date,plural(s.photos.length,LT.t("photo.image","IMAGE"),LT.t("photo.images","IMAGES"))].filter(Boolean).join(" · ")}),
         h("h3",{id:"serie-"+s.id+"-titre",text:title}),
         s.description?h("p",{text:s.description}):null,
         seq)));
@@ -148,13 +153,13 @@ function renderSingles(){
   if(!stage||!singles.length)return;
   const grid=h("ul",{class:"photo-single-grid","aria-label":"Photographies autonomes"});
   singles.forEach(p=>grid.append(h("li",{class:"photo-single-item","data-theme":p.theme||""},
-    h("figure",{},opener(p,singlesCollection,SIZES.single),h("figcaption",{},h("b",{text:p.title||"Sans titre"}),h("span",{text:meta(p)}))))));
+    h("figure",{},opener(p,singlesCollection,SIZES.single),h("figcaption",{},h("b",{text:p.title||LT.t("photo.sanstitre","Sans titre")}),h("span",{text:meta(p)}))))));
   stage.classList.add("has-photos");
   stage.replaceChildren(grid);
 }
 
 /** Section readout: the figure in the page's hue, then its words (« 0 SÉRIE PUBLIÉE », « 2 PHOTOS PUBLIÉES »). */
-function setCount(selector,n,one,many){const el=qs(selector);if(el)el.replaceChildren(h("b",{text:String(n)})," "+(n>1?many:one)+" "+(n>1?"PUBLIÉES":"PUBLIÉE"));}
+function setCount(selector,n,one,many){const el=qs(selector);if(el)el.replaceChildren(h("b",{text:String(n)})," "+(n>1?many:one));}
 /** A drawn arrow from the sprite (the site's fonts have no arrow glyph), decorative. */
 function arrow(id){
   const NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg"),use=document.createElementNS(NS,"use");
@@ -170,10 +175,10 @@ function lightbox(){
   if(lb)return lb;
   const dialog=h("dialog",{class:"photo-lightbox","aria-labelledby":"lb-title","aria-describedby":"lb-caption"});
   const counter=h("p",{class:"lb-counter"});
-  const close=h("button",{type:"button",class:"lb-close","aria-keyshortcuts":"Escape"},"FERMER");
+  const close=h("button",{type:"button",class:"lb-close","aria-keyshortcuts":"Escape"},LT.t("photo.fermer","FERMER"));
   const frame=h("div",{class:"lb-frame"});
-  const prev=h("button",{type:"button",class:"lb-nav lb-prev","aria-label":"Photographie précédente","aria-keyshortcuts":"ArrowLeft"},arrow("arrow-w"));
-  const next=h("button",{type:"button",class:"lb-nav lb-next","aria-label":"Photographie suivante","aria-keyshortcuts":"ArrowRight"},arrow("arrow-e"));
+  const prev=h("button",{type:"button",class:"lb-nav lb-prev","aria-label":LT.t("photo.prec","Photographie précédente"),"aria-keyshortcuts":"ArrowLeft"},arrow("arrow-w"));
+  const next=h("button",{type:"button",class:"lb-nav lb-next","aria-label":LT.t("photo.suiv","Photographie suivante"),"aria-keyshortcuts":"ArrowRight"},arrow("arrow-e"));
   const title=h("h2",{id:"lb-title",class:"lb-title"});
   const where=h("p",{class:"lb-meta"});
   const caption=h("p",{id:"lb-caption",class:"lb-caption"});
@@ -216,13 +221,13 @@ function show(i,announce){
   const p=current.items[index];
   const L=lightbox();
   L.frame.replaceChildren(picture(p,SIZES.full,{eager:true,className:"lb-picture"}));
-  L.title.textContent=p.title||"Sans titre";
+  L.title.textContent=p.title||LT.t("photo.sanstitre","Sans titre");
   L.where.textContent=[meta(p),current.label].filter(Boolean).join(" · ");
   L.caption.textContent=p.caption||"";
   L.caption.hidden=!p.caption;
   L.counter.textContent=String(index+1).padStart(2,"0")+" / "+String(n).padStart(2,"0");
   L.prev.hidden=L.next.hidden=n<2;
-  L.live.textContent=announce?"Image "+(index+1)+" sur "+n+" : "+(p.title||p.alt):"";
+  L.live.textContent=announce?LT.t("photo.live","Image {i} sur {n} : {titre}",{i:index+1,n,titre:p.title||p.alt}):"";
   history.replaceState(history.state,"","#photo-"+encodeURIComponent(p.id));
 }
 const step=d=>show(index+d,true);
@@ -264,8 +269,8 @@ function openFromHash(){
   renderThemes();
   renderSeries();
   renderSingles();
-  setCount("#series .photo-count",series.length,"SÉRIE","SÉRIES");
-  setCount("#photos-seules .photo-count",singles.length,"PHOTO","PHOTOS");
+  setCount("#series .photo-count",series.length,LT.t("photo.serie.un","SÉRIE PUBLIÉE"),LT.t("photo.serie.plus","SÉRIES PUBLIÉES"));
+  setCount("#photos-seules .photo-count",singles.length,LT.t("photo.photo.un","PHOTO PUBLIÉE"),LT.t("photo.photo.plus","PHOTOS PUBLIÉES"));
   // Hero state: distinct photographs, whether single, in a series, or both.
   const total=new Set([...singles,...series.flatMap(s=>s.photos)].map(p=>p.id)).size;
   const t=qs("[data-photo-total]");

@@ -26,6 +26,105 @@ const SCENE_NOTES = [58, 73.42, 92.5, 110];
 const SCENE_AIR = [620, 860, 1140, 1480];
 const listeners = new Set();
 
+// ---------- The mixer (the SON button's four bars) ----------
+// The reader's own levels, from 0 to 100, in four bars: the whole (Ensemble), the music (Musique), the ambiences and the
+// footsteps (Ambiances et pas: the bed, the figures, the interface sounds, the spatial layer), the voice of AlmaS (Voix). Each is
+// ONE more gain in the graph, in series with the gains that were already there (BUS, LEVEL, the voice's 0.4, the emitters): at its
+// default of 100 a gain is exactly 1, so the ambiences are the ones the dose was measured on. The graph:
+//   bed, figures, interface sounds, spatial layer → bus (BUS) → mix.amb ─┐
+//   the music (sortieMusique)                      → mix.mus ────────────┤
+//   AlmaS's recordings (sortieVoix) → voixOut (0.4) → mix.voix ──────────┴→ master (LEVEL) → compressor → limiter → mix.ens → output
+// The whole sits AFTER the limiter: a lower Ensemble is a plain volume, it does not change what the compressors do.
+// The hard mute (couper) and the fades keep the master and the bus; the mixer's gains are never touched by them.
+// The saved key holds only the bars the reader has moved (a bar back at its default leaves it): a default that changes one day reaches
+// whoever never moved that bar, and a page keeps what the other pages kept (the "storage" event, revive()).
+const CLE_MIXAGE = "yosuljin-mixage";
+export const BARRES = Object.freeze(["ensemble", "musique", "ambiances", "voix"]);
+// Her voice was 9 dB too loud (2 November) with the old recordings; the new ones (-23 LUFS) are already 7.3 dB lower, so the Voix bar's
+// default is 64 (-2.5 dB on the curve below), which with voixOut at 0.4 gives 0.3: the level of D170 (d) 171, counted once.
+export const MIXAGE_DEFAUT = Object.freeze({ ensemble: 100, musique: 70, ambiances: 100, voix: 64 });
+const MIXAGE_RAMPE = 0.06;      // seconds: a change of bar glides in 60 ms, no click
+const MIXAGE_FOND_DB = 54;      // the curve's depth: the formula gives -54 dB at 0, which is silence instead; 1 on a bar is -52.4 dB
+/** A bar (0 to 100) in decibels: 100 is 0 dB, 0 is silence (-Infinity), between them a soft cubic that falls slowly at first
+ *  (70 is -1.5 dB, 45 is -9.0 dB, 25 is -22.8 dB, 10 is -39.4 dB). */
+export function mixageEnDb(n) {
+  n = Math.max(0, Math.min(100, Number(n) || 0));
+  return n <= 0 ? -Infinity : -MIXAGE_FOND_DB * (1 - n / 100) ** 3;
+}
+export const mixageEnGain = n => (n = Number(n) || 0) <= 0 ? 0 : 10 ** (mixageEnDb(n) / 20);
+/** What the key holds, bar by bar: only the integers from 0 to 100 (a key that is absent, damaged or unreadable holds nothing). */
+function lireCle() {
+  const o = {};
+  try {
+    const brut = JSON.parse(localStorage.getItem(CLE_MIXAGE));
+    if (brut && typeof brut === "object" && !Array.isArray(brut)) for (const k of BARRES) if (Number.isInteger(brut[k]) && brut[k] >= 0 && brut[k] <= 100) o[k] = brut[k];
+  } catch {}
+  return o;
+}
+/** The saved bars: what the key holds, the default for every bar it does not hold. */
+const lireMixage = () => ({ ...MIXAGE_DEFAUT, ...lireCle() });
+let mixage = lireMixage(), mix = null, musique = false;
+// The bars this page has moved and has not written yet: they stay here until a write succeeds, and what the other pages keep never overrides them.
+const touchees = new Set();
+const ecouteursMixage = new Set();
+const NOEUD_DE = { ensemble: "ens", musique: "mus", ambiances: "amb", voix: "voix" };
+const BARRE_DE = Object.fromEntries(Object.entries(NOEUD_DE).map(([b, n]) => [n, b]));
+export const getMixage = () => ({ ...mixage });
+export function onMixageChange(fn) { ecouteursMixage.add(fn); return () => ecouteursMixage.delete(fn); }
+/** True once a music exists (sortieMusique() has been asked for): the Musique bar shows only then. */
+export const musiqueDisponible = () => musique;
+const direMixage = () => {
+  try { paintPlaying(); } catch {}   // the equaliser of SON stops at an Ensemble of zero
+  ecouteursMixage.forEach(fn => { try { fn(getMixage()); } catch {} });
+};
+/** The gain glides to its new value in 60 ms from where it is (a linear ramp from the current value: continuous, no click). */
+function glisser(param, v) {
+  const t = ctx.currentTime, depart = param.value;
+  param.cancelScheduledValues(t);
+  param.setValueAtTime(depart, t);
+  param.linearRampToValueAtTime(v, t + MIXAGE_RAMPE);
+}
+/** Puts one bar at a value: the memory, the gain (which glides) and the panel; true when it changes. Writes nothing. */
+function poser(cle, n) {
+  if (mixage[cle] === n) return false;
+  mixage[cle] = n;
+  if (ctx && mix?.[NOEUD_DE[cle]]) glisser(mix[NOEUD_DE[cle]].gain, mixageEnGain(n));
+  direMixage();
+  return true;
+}
+/** Sets one bar; `ecrire: false` while a thumb is still being dragged (garderMixage() writes after the release). Only a number, or a text
+ *  that is one, is a value: null, "", [] and false are not zero. */
+export function setMixage(cle, valeur, ecrire = true) {
+  const x = typeof valeur === "number" ? valeur : typeof valeur === "string" && valeur.trim() !== "" ? Number(valeur) : NaN;
+  if (!BARRES.includes(cle) || !Number.isFinite(x)) return;
+  if (poser(cle, Math.max(0, Math.min(100, Math.round(x))))) touchees.add(cle);
+  if (ecrire) garderMixage();
+}
+/** Writes what this page has moved into the key (one key, durable), over what the other pages have kept since: a bar nobody moved is not
+ *  written, a bar back at its default is dropped, and the key goes when it holds nothing. A write that is refused leaves the bars "to
+ *  write": the next one takes them. */
+export function garderMixage() {
+  try {
+    const voulu = lireMixage();
+    for (const k of touchees) voulu[k] = mixage[k];
+    const ecart = Object.fromEntries(BARRES.filter(k => voulu[k] !== MIXAGE_DEFAUT[k]).map(k => [k, voulu[k]]));
+    if (Object.keys(ecart).length) localStorage.setItem(CLE_MIXAGE, JSON.stringify(ecart)); else localStorage.removeItem(CLE_MIXAGE);
+    touchees.clear();
+  } catch {}
+}
+/** Another page may have kept a bar since this one read the key: another tab (event "storage"), or the page before, brought back by the
+ *  history (revive()). The key is read again and the bars follow it, all but the ones this page has moved and not yet written. */
+function relireMixage() {
+  const vu = lireMixage();
+  for (const k of BARRES) if (vu[k] !== mixage[k] && !touchees.has(k)) poser(k, vu[k]);
+}
+addEventListener("storage", e => { if (e.key === CLE_MIXAGE || e.key === null) relireMixage(); });
+export const remettreMixage = cle => { if (BARRES.includes(cle)) touchees.add(cle); setMixage(cle, MIXAGE_DEFAUT[cle]); };
+/** The volume (0 to 1) the bars give to the browser's own voice (speechSynthesis, AlmaS's fallback), which does not go through the graph:
+ *  the whole (Ensemble) times the Voix bar against its default. At the default it is 1, as before; lower is lower; higher is held at 1 (a
+ *  voice cannot be louder than the device's own). An utterance keeps the volume it had when its line began. */
+export const volumeVoixNavigateur = () => Math.min(1, mixageEnGain(mixage.voix) / mixageEnGain(MIXAGE_DEFAUT.voix)) * mixageEnGain(mixage.ensemble);
+
 try { enabled = localStorage.getItem(KEY) !== "off"; } catch {}
 
 // An AudioContext created or resumed before the page has had a user gesture is refused, and the browser
@@ -48,19 +147,33 @@ const activated = () => navigator.userActivation ? navigator.userActivation.hasB
 export const isEnabled = () => enabled;
 export function onSoundChange(fn) { listeners.add(fn); }
 
-/** AlmaS's recorded voice (js/musee/almas.js): her own gain, into the master — so the master's fades, the SON button and a hidden
- *  tab govern her as they govern the rest. Null while the site's sound is off or not yet opened by a gesture. */
+/** AlmaS's recorded voice (js/musee/almas.js): her own gain, then the Voix bar of the mixer, into the master — so the master's fades,
+ *  the SON button and a hidden tab govern her as they govern the rest. Null while the site's sound is off, not yet opened by a gesture, or its
+ *  context closed. */
 export function sortieVoix() {
-  if (!ctx || !master || !unlocked || !enabled || shuttingDown) return null;
-  // The recordings are normalised to -1 dBFS (about -16 dBFS rms): 0.4 sits her about 18 dB over the ambience, under the master.
-  if (!voixOut) { voixOut = ctx.createGain(); voixOut.gain.value = 0.4; voixOut.connect(master); }
+  if (!ctx || ctx.state === "closed" || !master || !mix || !unlocked || !enabled || shuttingDown) return null;
+  // The recordings are at -23 LUFS (true peak under -5 dBTP). One chain, counted once: voixOut at 0.4 times the Voix bar at its default
+  // (64, -2.5 dB, so 0.75) is 0.3, which puts the 125 ms peak of her voice at about -36.8 dBFS(A) after the master and the compressors,
+  // 11 to 14 dB over the loudest sounds of the museum and under the compressor's threshold (D170 (d) 171).
+  if (!voixOut) { voixOut = ctx.createGain(); voixOut.gain.value = 0.4; voixOut.connect(mix.voix); }
+  if (esp) surEsp(e => e.prendreVoix?.(voixOut, mix.voix, mixageEnGain(MIXAGE_DEFAUT.voix)));       // her voice runs through the room's filter and send once the layer exists, on its way to the Voix bar (D170 (d) 278)
   return { ctx, noeud: voixOut };
 }
 
-// The sound button's equaliser moves only while the sound really plays: .is-playing while the context runs and is
-// not being muted (styles.css also keeps it still in LITE).
+/** The music's own bus (the Musique bar of the mixer), into the master: the place a music of a room plugs into, `{ ctx, noeud }`
+ *  like sortieVoix(). Asking for it says that a music exists, and the Musique bar shows (it does not before). Null while the
+ *  site's sound is off, not yet opened by a gesture, or its context closed; the music asks again when onSoundChange speaks (the first
+ *  gesture opens the outputs, SON turned back on brings them back). */
+export function sortieMusique() {
+  if (!musique) { musique = true; direMixage(); }
+  if (!ctx || ctx.state === "closed" || !master || !mix || !unlocked || !enabled || shuttingDown) return null;
+  return { ctx, noeud: mix.mus };
+}
+
+// The sound button's equaliser moves only while the sound really plays: .is-playing while the context runs, is
+// not being muted and the whole is not at zero (styles.css also keeps it still in LITE).
 function paintPlaying() {
-  document.querySelector("[data-sound-toggle]")?.classList.toggle("is-playing", !!ctx && ctx.state === "running" && enabled && !shuttingDown);
+  document.querySelector("[data-sound-toggle]")?.classList.toggle("is-playing", !!ctx && ctx.state === "running" && enabled && !shuttingDown && mixage.ensemble > 0);
 }
 
 // A context that waits for a gesture is "suspended"; Safari also puts it to "interrupted" (a call, another app).
@@ -92,6 +205,40 @@ function construire() {
   // The layer is built after setRoom() may have run (the museum names its room at the door, the layer comes with the first
   // gesture or the dynamic import): it is told the room it is in at once.
   if (esp && salle) surEsp(e => e.salle(salle));
+  if (esp && voixOut && mix) surEsp(e => e.prendreVoix?.(voixOut, mix.voix, mixageEnGain(MIXAGE_DEFAUT.voix)));
+}
+
+// ---------- The museum's music (D170 (d) 441 to 459): a second layer, beside the spatial one ----------
+// Handed in by brancherMusique() like the spatial layer by brancherEspace() (this module imports neither), built in start() once the bed exists, closed by
+// three faults of its own: the bed, the figures, the interface sounds and the spatial layer go on. It asks for its output (sortieMusique) only once its
+// manifest is good, so the Musique bar shows only when there is a music. `ouvert`: the context runs, the tab is seen, not LITE, the Musique and Ensemble bars up.
+let mus = null, fabriqueMus = null, fautesMus = 0;
+function surMus(appel, repli = undefined) {
+  if (!mus) return repli;
+  try {
+    const r = appel(mus);
+    if (mus && mus.ferme) fermerMus();      // the layer closed itself (three faults of its own): the Musique bar goes with it
+    return r;
+  } catch {
+    if (++fautesMus >= 3) fermerMus();
+    return repli;
+  }
+}
+function fermerMus() {
+  const m = mus;
+  mus = null;
+  if (m) try { m.fermer?.(); } catch {}
+  if (musique) { musique = false; direMixage(); }
+}
+// `musiqueSon`: the sound can play (the context runs, the tab is seen, the SON button on, not LITE): enough to load the probe and the manifest, so a Musique bar
+// kept at 0 from a past visit does not keep the music away for good. `musiqueOuverte`: the phrases may sound (the Musique and Ensemble bars up as well).
+const musiqueSon = () => !!(ctx && bed && enabled && !shuttingDown && ctx.state === "running" && document.visibilityState === "visible" && getMode() !== "lite");
+const musiqueOuverte = () => musiqueSon() && mixage.musique > 0 && mixage.ensemble > 0;
+function construireMus() {
+  if (mus || !fabriqueMus || !ctx || !bed) return;
+  fautesMus = 0;
+  try { mus = fabriqueMus({ ctx: () => (ctx && ctx.state !== "closed" ? ctx : null), sortie: sortieMusique, son: musiqueSon, ouvert: musiqueOuverte, hasard: () => rnd() }) || null; } catch { mus = null; }
+  if (mus && salle) surMus(m => m.salle(salle));
 }
 
 /** Hard mute, for the SON button and for a hidden tab (SON-1): the layer goes silent, the master and the bus come down
@@ -102,6 +249,7 @@ function couper() {
   coupe = true;
   clearTimeout(suspendTimer);
   surEsp(e => e.couper());
+  surMus(m => m.couper());
   const t = ctx.currentTime;
   for (const p of [master.gain, bus.gain]) {
     const v = p.value;
@@ -131,7 +279,7 @@ function rallumer(retour) {
   bus.gain.cancelScheduledValues(t);
   bus.gain.setValueAtTime(BUS, t);
   retour(t);
-  const reprendre = () => surEsp(e => e.reprendre());
+  const reprendre = () => { surEsp(e => e.reprendre()); surMus(m => m.reprendre()); };
   // A suspend() still on its way counts as a suspended context: resume() is sent behind it.
   if (ctx.state === "running" && suspendEn !== ctx) reprendre();
   else if (ctx.state !== "closed") ctx.resume().then(reprendre, () => {});
@@ -195,7 +343,11 @@ function createContext() {
   limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.08;
   master = ctx.createGain(); master.gain.value = 0;
   bus = ctx.createGain(); bus.gain.value = BUS;
-  bus.connect(master); master.connect(comp); comp.connect(limiter); limiter.connect(ctx.destination);
+  // The mixer's four gains, at the reader's levels at once (a new context after a dropped one starts from the same bars).
+  mix = {};
+  for (const k of ["amb", "mus", "voix", "ens"]) { mix[k] = ctx.createGain(); mix[k].gain.value = mixageEnGain(mixage[BARRE_DE[k]]); }
+  bus.connect(mix.amb); mix.amb.connect(master); mix.mus.connect(master); mix.voix.connect(master);
+  master.connect(comp); comp.connect(limiter); limiter.connect(mix.ens); mix.ens.connect(ctx.destination);
 }
 
 // The first page of a visit fades in slowly; a page reached from the site (quick) picks the ambience up where
@@ -204,15 +356,20 @@ function start(quick = false) {
   if (!enabled) return;
   if (!ctx) createContext();
   if (!ctx) return;
-  if (!bed) { buildBed(); construire(); }
+  if (!bed) { buildBed(); construire(); construireMus(); }
   if (dormant()) ctx.resume().catch(() => {});
-  if (!unlocked) { unlocked = true; shuttingDown = false; ouvrir(quick); }
+  if (!unlocked) {
+    unlocked = true; shuttingDown = false; ouvrir(quick);
+    // The graph's outputs (sortieVoix, sortieMusique) exist from now on: whoever waited for them is told, as when the sound comes back.
+    listeners.forEach(fn => { try { fn(enabled); } catch {} });
+  }
   paintPlaying();
 }
 
 /** The page is back after a departure that did not happen, or from the history (portal.js): the master comes
  *  back up. */
 export function revive() {
+  relireMixage();   // the page before may have kept other bars
   if (!ctx || !enabled || shuttingDown) return;
   if (coupe) { // muted by a hidden tab: the visibilitychange handler does it if the tab is still hidden
     if (document.visibilityState !== "hidden") rallumer(() => fadeMaster(level(), 0.3));
@@ -237,12 +394,14 @@ function tryAutostart() {
     if (c.state === "running") { start(true); return; }
     c.close().catch(() => {});
     fermerEsp();
+    fermerMus();
     // A hidden tab within these 140 ms muted a context that is gone: the next one starts unmuted.
     coupe = false;
     clearTimeout(suspendTimer);
     suspendTimer = 0;
     suspendEn = null;
     ctx = master = bus = limiter = voixOut = null;
+    mix = null;
   }, 140);
 }
 
@@ -300,8 +459,8 @@ function buildBed() {
 
   // Musical room-tone: a very low detuned dyad and a filtered air bed.
   // It is deliberately quiet; it gives the site a living CRT/space-machine floor without masking speech.
-  const initialRoot = SALLES[salle]?.root || SCENE_NOTES[scene] || SCENE_NOTES[0];
-  const initialAir = SALLES[salle]?.air || SCENE_AIR[scene] || SCENE_AIR[0];
+  const initialRoot = profilDe(salle)?.root || SCENE_NOTES[scene] || SCENE_NOTES[0];
+  const initialAir = profilDe(salle)?.air || SCENE_AIR[scene] || SCENE_AIR[0];
   const drone = ctx.createOscillator(), droneGain = ctx.createGain(), droneFilter = ctx.createBiquadFilter();
   drone.type = "triangle"; drone.frequency.value = initialRoot; droneGain.gain.value = 0.0096;
   droneFilter.type = "lowpass"; droneFilter.frequency.value = 420; droneFilter.Q.value = 0.5;
@@ -405,14 +564,19 @@ const MOTIFS = {
     voice(noise(), t + 0.11, 0.02, PIC.page[1], 0.2, filt("bandpass", 2900, 0.9), out);
   },
 };
+// The rooms of another plan than today's (D170 (d) 293): the museum hands over, once, a profile for each of its rooms (acoustique.js ambianceDe:
+// { root, air, motif, tous }); the six rooms above keep theirs.
+const PROFILS = Object.create(null);
+export function profilsSalles(profils) { for (const [id, p] of Object.entries(profils || {})) if (p && !SALLES[id]) PROFILS[id] = p; }
+const profilDe = id => SALLES[id] || PROFILS[id] || null;
 let salle = null, motifTimer = 0;
-/** True when a figure may start: the museum's layer asks the same question (`ouvert`). */
-export const canPlay = () => !!(ctx && bed && enabled && !shuttingDown && ctx.state === "running" && document.visibilityState === "visible" && getMode() !== "lite");
+/** True when a figure may start: the museum's layer asks the same question (`ouvert`). Nothing is made for ambiences or a whole at zero. */
+export const canPlay = () => !!(ctx && bed && enabled && !shuttingDown && ctx.state === "running" && document.visibilityState === "visible" && getMode() !== "lite" && mixage.ambiances > 0 && mixage.ensemble > 0);
 // A voice (AlmaS speaking) was heard less than 600 ms ago: no figure starts over it (I2).
 const motifOk = () => canPlay() && performance.now() - voixAt >= 600;
 function planifier() {
   clearTimeout(motifTimer);
-  const r = SALLES[salle];
+  const r = profilDe(salle);
   if (!r?.motif) return;
   const [a, b] = r.tous;
   motifTimer = setTimeout(() => {
@@ -425,7 +589,7 @@ function planifier() {
  *  try in 5 s, four at most). With no layer the hall has no figure, as before. */
 function fuite(essai) {
   const rep = esp && motifOk() ? surEsp(e => e.fuite?.(), null) : null;
-  const r = rep && SALLES[rep.salle];
+  const r = rep && profilDe(rep.salle);
   if (r && MOTIFS[r.motif]) {
     try { MOTIFS[r.motif](r, (pos, duree) => sortieEsp("fuite", pos, rep.salle, duree)); } catch {}
   } else if (esp && essai < 4) {
@@ -437,11 +601,12 @@ function fuite(essai) {
 /** The museum's room the visitor is in (js/musee/musee.js): the bed takes its tone, its figure comes back now and then;
  *  null lets the bed go back to the site's. */
 export function setRoom(id) {
-  salle = SALLES[id] ? id : null;
+  salle = profilDe(id) ? id : null;
   planifier();
   surEsp(e => e.salle(salle));
+  surMus(m => m.salle(salle));
   if (!ctx || !bed) return;
-  const r = SALLES[salle] || { root: SCENE_NOTES[scene], air: SCENE_AIR[scene] }, t = ctx.currentTime;
+  const r = profilDe(salle) || { root: SCENE_NOTES[scene], air: SCENE_AIR[scene] }, t = ctx.currentTime;
   bed.drone.frequency.setTargetAtTime(r.root, t, 0.8);
   bed.pad.frequency.setTargetAtTime(r.root * 2.006, t, 0.9);
   bed.airBp.frequency.setTargetAtTime(r.air, t, 0.8);
@@ -602,28 +767,61 @@ export function brancherEspace(f) {
   construire();
 }
 /** Called every frame by the museum, after the drawing: the layer hears the camera. Never throws. `voix`: AlmaS is
- *  really speaking (a voice exists), noted for the figures (I2). */
-export function entendre(cam, nowMs, peut, voix) {
+ *  really speaking (a recording plays, or the browser's voice), noted for the figures (I2); a voice nobody hears (the Voix or the Ensemble
+ *  bar at zero) does not lower the decor. */
+export function entendre(cam, nowMs, peut, voix, gestes) {
+  voix = !!voix && mixage.voix > 0 && mixage.ensemble > 0;
   if (voix) voixAt = performance.now();
   surEsp(e => e.entendre(cam, nowMs, peut, voix));
+  surMus(m => m.entendre(cam, nowMs, peut, voix, gestes));
 }
+/** A contact of the walk (js/musee/marche.js surContact, D170 (d) 272): the layer sounds it, placed in the room. Never throws. */
+export const jouerChoc = ev => surEsp(e => e.jouerChoc?.(ev), false);
+/** AlmaS begins ({ mode: "parle" }) or stops ({ mode: "tais" }) speaking in the room `salle`: her voice takes that room's sound (D170 (d) 278). */
+export const voixSalle = ev => surEsp(e => e.voix?.(ev), false);
+/** The rain, 0..1 (the downpipes of the building sound from 0.15), and the layer a season lays on the floors ("aucune" | "feuilles" | "neige"). */
+export const pluieSon = p => surEsp(e => e.pluie?.(p), false);
+export const coucheSon = nom => surEsp(e => e.couche?.(nom), false);
+/** The museum hands in the music's factory once (see above), and lets it go when it leaves for LITE or loses its 3D. `filmSon(true|false)`: Aether's film
+ *  starts or stops (the music goes out in 2 s and comes back 4 s after). */
+export function brancherMusique(f) {
+  fabriqueMus = typeof f === "function" ? f : null;
+  construireMus();
+}
+export function debrancherMusique() {
+  fabriqueMus = null;
+  fermerMus();
+}
+export const filmSon = on => surMus(m => m.film?.(!!on));
 /** The museum's WebGL is lost: the layer is closed and not rebuilt. */
 export function debrancherEspace() {
   fabrique = null;
   fermerEsp();
 }
 
+/** The "Régler" button and its panel of four bars, made by js/ui/mixeur.js beside the SON button of whichever page this is (no page
+ *  carries them in its HTML). A module that does not load leaves the SON button as it was. */
+function monterMixeur(button) {
+  import("./mixeur.js?v=20261101-r1").then(m => m.monterMixeur(button, {
+    barres: BARRES, defaut: MIXAGE_DEFAUT, lire: getMixage, regler: setMixage, garder: garderMixage, remettre: remettreMixage,
+    surMixage: onMixageChange, musique: musiqueDisponible, db: mixageEnDb,
+    sonActif: () => enabled, lite: () => getMode() === "lite", surSon: onSoundChange, surMode: onModeChange,
+  })).catch(() => {});
+}
+
 export function initSound() {
   const button = document.querySelector("[data-sound-toggle]");
+  const t = (cle, fr) => (globalThis.Langue && typeof globalThis.Langue.t === "function" ? globalThis.Langue.t(cle, fr) : fr);   // js/langue.js, when the page has it
   const paint = () => {
     if (!button) return;
     button.setAttribute("aria-pressed", String(enabled));
-    button.setAttribute("aria-label", "Son");
+    button.setAttribute("aria-label", t("son.bouton", "Son"));
     button.classList.toggle("is-on", enabled);
   };
   paint();
   onSoundChange(paint);
   button?.addEventListener("click", e => { e.stopPropagation(); setEnabled(!enabled); });
+  if (button) monterMixeur(button);
   // The WebGL world announces each gate the camera flies through (bubbles from its canvas).
   document.addEventListener("world-gate", e => sfx("gate", e.detail));
   const gesture = e => {
@@ -662,6 +860,7 @@ function switchOn() {
   else ctx.resume().then(() => sfx("switchon")).catch(() => {});
 }
 
+const t = (cle, fr) => (globalThis.Langue && typeof globalThis.Langue.t === "function" ? globalThis.Langue.t(cle, fr) : fr);   // js/langue.js, when the page has it
 function showGate() {
   const root = document.documentElement;
   if (typeof HTMLDialogElement !== "function") { document.querySelector(".signal-gate")?.remove(); root.classList.remove("gate-pending"); return; }
@@ -672,21 +871,21 @@ function showGate() {
   if (built) {
     gate = document.createElement("dialog");
     gate.className = "signal-gate";
-    gate.setAttribute("aria-label", "Écran en veille");
+    gate.setAttribute("aria-label", t("veille.ecran", "Écran en veille"));
   }
   if (built) gate.innerHTML =
-    '<button type="button" class="signal-gate-switch" data-gate="sound" aria-label="Allumer l’écran" aria-describedby="signal-gate-note">' +
+    '<button type="button" class="signal-gate-switch" data-gate="sound" aria-label="' + t("veille.allumer.aria", "Allumer l’écran") + '" aria-describedby="signal-gate-note">' +
     '<span class="signal-gate-name" aria-hidden="true">YOSULJIN</span>' +
     '<span class="signal-gate-dot" aria-hidden="true"></span>' +
-    '<span class="signal-gate-hint" aria-hidden="true"><span class="hint-fine">Cliquez pour allumer</span><span class="hint-coarse">Touchez l’écran pour allumer</span></span>' +
-    '<span class="signal-gate-keys" aria-hidden="true">ou appuyez sur une touche</span>' +
+    '<span class="signal-gate-hint" aria-hidden="true"><span class="hint-fine">' + t("veille.clic", "Cliquez pour allumer") + '</span><span class="hint-coarse">' + t("veille.toucher", "Touchez l’écran pour allumer") + '</span></span>' +
+    '<span class="signal-gate-keys" aria-hidden="true">' + t("veille.touche", "ou appuyez sur une touche") + '</span>' +
     "</button>" +
-    '<p class="signal-gate-top" aria-hidden="true"><span>Yosuljin <i>·</i> entre les mondes</span><span>Canal 00</span></p>' +
-    '<p class="signal-gate-note" id="signal-gate-note"><span class="note-loud">L’image et le son s’allument ensemble.</span>' +
-    '<span class="note-loud-full">L’image et le son s’allument ensemble, en plein écran.</span>' +
-    '<span class="note-mute-full">L’image s’allume en plein écran, sans le son.</span></p>' +
-    '<button type="button" class="signal-gate-quiet" data-gate="quiet">Allumer sans le son</button>' +
-    '<span class="signal-gate-led" aria-hidden="true">Veille</span>';
+    '<p class="signal-gate-top" aria-hidden="true"><span>Yosuljin <i>·</i> ' + t("veille.entre", "entre les mondes") + '</span><span>' + t("veille.canal", "Canal 00") + '</span></p>' +
+    '<p class="signal-gate-note" id="signal-gate-note"><span class="note-loud">' + t("veille.note.son", "L’image et le son s’allument ensemble.") + '</span>' +
+    '<span class="note-loud-full">' + t("veille.note.son.plein", "L’image et le son s’allument ensemble, en plein écran.") + '</span>' +
+    '<span class="note-mute-full">' + t("veille.note.muet.plein", "L’image s’allume en plein écran, sans le son.") + '</span></p>' +
+    '<button type="button" class="signal-gate-quiet" data-gate="quiet">' + t("veille.sans.son", "Allumer sans le son") + '</button>' +
+    '<span class="signal-gate-led" aria-hidden="true">' + t("veille.led", "Veille") + '</span>';
   let gone = false;
   // mode: "sound" switches on with the sound, "quiet" turns the sound off for good, "skip" (Escape) leaves it
   // for the next gesture.
@@ -726,7 +925,11 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     let espace = null;
     try { espace = esp?.etat?.() ?? null; } catch {}
     const palier = esp ? (typeof esp.palier === "function" ? esp.palier() : esp.palier) ?? null : null;
-    return { enabled, state: ctx?.state ?? "none", gain: master?.gain.value ?? 0, shuttingDown, espace, palier };
+    // The mixer, as the graph holds it now: the bars, and the real gain of each of the four mixer nodes (null before the first gesture).
+    const gains = mix ? Object.fromEntries(BARRES.map(k => [k, mix[NOEUD_DE[k]].gain.value])) : null;
+    let musiqueEtat = null;
+    try { musiqueEtat = mus?.etat?.() ?? null; } catch {}
+    return { enabled, state: ctx?.state ?? "none", gain: master?.gain.value ?? 0, shuttingDown, espace, palier, musiqueEtat, mixage: { barres: getMixage(), gains, musique } };
   };
   // `hasard`: the random source of the figures and the noise offsets, replaced by the proofs (a function returning [0, 1)).
   Object.defineProperty(qa, "hasard", { enumerable: true, get: () => rnd, set: f => { rnd = typeof f === "function" ? f : Math.random; } });

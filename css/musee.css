@@ -55,6 +55,7 @@
 .musee-qui{font-size:9px;letter-spacing:.3em;color:var(--rose)}
 .musee-soustitres .zh{font:400 clamp(17px,1.9vw,22px)/1.45 "Noto Sans SC","Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;color:var(--sakura)}
 .musee-soustitres .en{font:400 clamp(14px,1.4vw,16px)/1.45 var(--sans);color:var(--paper)}
+.musee-soustitres[data-ligne="texte"] .en{font-size:clamp(16px,1.7vw,20px)}
 /* The stick, under the thumb that holds it. */
 .musee-stick{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .15s}
 .musee-stick::before{content:"";position:absolute;left:-52px;top:-52px;width:104px;height:104px;border-radius:50%;border:1px solid rgba(var(--rgb-sakura),.35);background:radial-gradient(circle,rgba(var(--rgb-accent),.12),transparent 70%)}
@@ -125,9 +126,16 @@ html:not(.js) .musee :is(.musee-scene,.musee-hud,.musee-entree){display:none}
 @media (max-width:760px){.musee-plan-corps{grid-template-columns:1fr}}
 /* The plan itself: rooms in their hue, the ones to come dashed, the showcases, the visitor, AlmaS, the way. */
 .plan-salle{fill:rgba(255,255,255,.025);stroke:var(--teinte);stroke-width:1.2px;vector-effect:non-scaling-stroke}
-.plan-nom{font:500 1.15px var(--mono);letter-spacing:.12px;fill:var(--teinte);text-anchor:middle;dominant-baseline:middle;opacity:.9}
+.plan-nom{font:500 1.15px var(--mono);font-size:min(1.15px,var(--plan-fit,1.15px));letter-spacing:.12px;fill:var(--teinte);text-anchor:middle;dominant-baseline:middle;opacity:.9}
 .plan-oeuvre{fill:var(--teinte,var(--acc-aether));opacity:.6}
 .plan-oeuvre:is(.carte,.maquette){fill:none;stroke:var(--teinte,var(--acc-aether));stroke-width:.12}
+.plan-dehors{fill:rgba(120,160,110,.07);stroke-dasharray:.6 .4}
+.musee-plan-svg.grand .plan-sans-arrivee{cursor:default}
+.plan-porte{stroke:var(--paper);stroke-width:.45;stroke-linecap:butt;opacity:.55}
+.plan-fenetre{stroke:var(--acc-dev,#2ee8ff);stroke-width:.22;opacity:.55}
+.plan-verriere{fill:none;stroke:var(--acc-aether);stroke-width:.14;stroke-dasharray:.35 .3;opacity:.7}
+.plan-cloison{stroke:var(--dim);stroke-width:.3;opacity:.8}
+.plan-porte,.plan-fenetre,.plan-verriere,.plan-cloison{pointer-events:none}
 .plan-moi{fill:var(--paper);filter:drop-shadow(0 0 .4px var(--rose))}
 .plan-almas{fill:var(--accent)}
 .plan-route{fill:none;stroke:var(--accent);stroke-width:.22;stroke-dasharray:.45 .45}
@@ -135,7 +143,7 @@ html:not(.js) .musee :is(.musee-scene,.musee-hud,.musee-entree){display:none}
 .plan-nom,.plan-oeuvre,.plan-moi,.plan-almas,.plan-route{pointer-events:none}
 .musee-plan-svg.grand .plan-salle{cursor:pointer;transition:fill .2s}
 .musee-plan-svg.grand .plan-salle:hover{fill:color-mix(in srgb,var(--teinte) 14%,transparent)}
-.musee-mini .plan-nom{font-size:1.3px}
+.musee-mini .plan-nom{font-size:min(1.3px,var(--plan-fit,1.3px))}
 /* A showcase: the Aether page's own sheets and scenes, staged. */
 .musee-vitrine-corps{padding:clamp(16px,3vw,28px)}
 .musee-contenu{display:grid;gap:18px}
@@ -212,6 +220,7 @@ html:not(.js) .musee :is(.musee-scene,.musee-hud,.musee-entree){display:none}
   .musee-soustitres{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(560px,56%);gap:2px;padding:6px 12px 8px}
   .musee-soustitres .zh{font-size:15px;line-height:1.35}
   .musee-soustitres .en{font-size:12px;line-height:1.35}
+  .musee-soustitres[data-ligne="texte"] .en{font-size:14px}
   .musee-qui{display:none}
   .musee-action{left:auto;right:calc(var(--gutter) + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;min-height:40px;padding:6px 12px 6px 6px}
   .musee-action b{font-size:17px}

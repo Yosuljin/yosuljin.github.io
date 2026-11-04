@@ -1,63 +1,133 @@
 {
- "_voix": "Kokoro-82M, zf_xiaoxiao, vitesse 0.95",
- "bienvenue": {
-  "fichier": "bienvenue.mp3",
-  "zh": "欢迎来到 Yosuljin 的博物馆。我是 AlmaS，你的向导。"
- },
- "commandes": {
-  "fichier": "commandes.mp3",
-  "zh": "用 ZQSD 或 WASD 键，或方向键走路，用鼠标看四周。按 M 打开平面图。"
- },
- "commandes.tactile": {
-  "fichier": "commandes.tactile.mp3",
-  "zh": "用左边的摇杆走路，在右边滑动看四周。平面图一直在上面。"
- },
- "hall": {
-  "fichier": "hall.mp3",
-  "zh": "前面是 Aether，Yosuljin 目前唯一的 Sentience 项目。右边是 Game Development 和 Mondes，左边是 Photographie 和 Écriture。"
- },
- "aether": {
-  "fichier": "aether.mp3",
-  "zh": "这里是 Aether。中间是 Lumina 的地图：Lumina 还没有被点亮。走近展柜，按 E 看看里面。"
+ "_voix": "Qwen3-TTS 1.7B, voix clair-chaud (clone)",
+ "_format": {
+  "codec": "mp3",
+  "debit": "constant",
+  "kbit_s": 192,
+  "frequence_hz": 48000,
+  "canaux": 1,
+  "sonie_cible_lufs": -23,
+  "crete_cible_dbtp": -3,
+  "date": "2026-11-03 00:16:02"
  },
  "aether.tactile": {
-  "fichier": "aether.tactile.mp3",
-  "zh": "这里是 Aether。中间是 Lumina 的地图：Lumina 还没有被点亮。走近展柜，点出现的按钮。"
+  "fichier": "aether.tactile.93923d2a.mp3",
+  "zh": "这里是 Aether。中间是 Lumina 的地图：Lumina 还没有被点亮。走近展柜，点出现的按钮。",
+  "duree_s": 9.98,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -9.1,
+  "octets": 240768
  },
- "jeux": {
-  "fichier": "jeux.mp3",
-  "zh": "这里是 Game Development。Frame 是 Yosuljin 的第一个游戏，还没开始做。坐到电脑前，看看它的页面。"
- },
- "mondes": {
-  "fichier": "mondes.mp3",
-  "zh": "这里是 Mondes，Yosuljin 的其他项目。中间是这座博物馆的模型：那个小光点就是你。"
- },
- "photographie": {
-  "fichier": "photographie.mp3",
-  "zh": "这里是暗房。照片还没有来，墙上的相框在等它们。"
- },
- "ecriture": {
-  "fichier": "ecriture.mp3",
-  "zh": "这里是图书馆。书架上只有一本书：拿起它，放到阅读台上读。"
- },
- "livre": {
-  "fichier": "livre.mp3",
-  "zh": "把它放到阅读台上。"
- },
- "range": {
-  "fichier": "range.mp3",
-  "zh": "我把书放回书架上了。"
- },
- "suivre": {
-  "fichier": "suivre.mp3",
-  "zh": "跟我来。"
+ "aether": {
+  "fichier": "aether.22f0506e.mp3",
+  "zh": "这里是 Aether。中间是 Lumina 的地图：Lumina 还没有被点亮。走近展柜，按 E 看看里面。",
+  "duree_s": 8.76,
+  "sonie_lufs": -23.2,
+  "crete_dbtp": -9.9,
+  "octets": 211392
  },
  "arrive": {
-  "fichier": "arrive.mp3",
-  "zh": "到了。"
+  "fichier": "arrive.9b05fb30.mp3",
+  "zh": "到了。",
+  "duree_s": 0.635,
+  "sonie_lufs": -23.6,
+  "crete_dbtp": -8.3,
+  "octets": 16704
+ },
+ "bienvenue": {
+  "fichier": "bienvenue.b990fb97.mp3",
+  "zh": "欢迎来到 Yosuljin 的博物馆。我是 AlmaS，你的向导。",
+  "duree_s": 5.05,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -5.7,
+  "octets": 122688
+ },
+ "commandes.tactile": {
+  "fichier": "commandes.tactile.d32d09e1.mp3",
+  "zh": "用左边的摇杆走路，在右边滑动看四周。平面图一直在上面。",
+  "duree_s": 6.315,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -9,
+  "octets": 153216
+ },
+ "commandes": {
+  "fichier": "commandes.0b21c64d.mp3",
+  "zh": "用 ZQSD 或 WASD 键，或方向键走路，用鼠标看四周。按 M 打开平面图。",
+  "duree_s": 8.275,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -7.8,
+  "octets": 199872
+ },
+ "ecriture": {
+  "fichier": "ecriture.007ab538.mp3",
+  "zh": "这里是图书馆。书架上只有一本书：拿起它，放到阅读台上读。",
+  "duree_s": 6.4,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -6.6,
+  "octets": 154944
+ },
+ "hall": {
+  "fichier": "hall.8bc32c6f.mp3",
+  "zh": "前面的矮门通向 Aether，Yosuljin 目前唯一的 Sentience 项目。右边隔着玻璃是庭院；穿过庭院，走廊通向 Game Development、Mondes 和 Photographie，Écriture 在庭院的另一头。",
+  "duree_s": 15.26,
+  "sonie_lufs": -23.2,
+  "crete_dbtp": -9.5,
+  "octets": 367488
+ },
+ "jeux": {
+  "fichier": "jeux.afb282f0.mp3",
+  "zh": "这里是 Game Development。Frame 是 Yosuljin 的第一个游戏，还没开始做。坐到电脑前，看看它的页面。",
+  "duree_s": 8.955,
+  "sonie_lufs": -23.2,
+  "crete_dbtp": -8.2,
+  "octets": 216576
+ },
+ "livre": {
+  "fichier": "livre.0859bb2b.mp3",
+  "zh": "把它放到阅读台上。",
+  "duree_s": 2.13,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -5.4,
+  "octets": 52416
+ },
+ "mondes": {
+  "fichier": "mondes.98ab69ca.mp3",
+  "zh": "这里是 Mondes，Yosuljin 的其他项目。中间是这座博物馆的模型：那个小光点就是你。",
+  "duree_s": 7.45,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -9.6,
+  "octets": 180288
+ },
+ "photographie": {
+  "fichier": "photographie.a9f10d55.mp3",
+  "zh": "这里是暗房。照片还没有来，墙上的相框在等它们。",
+  "duree_s": 5.915,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -7.7,
+  "octets": 143424
+ },
+ "range": {
+  "fichier": "range.ddff9171.mp3",
+  "zh": "我把书放回书架上了。",
+  "duree_s": 2.34,
+  "sonie_lufs": -23.2,
+  "crete_dbtp": -7.1,
+  "octets": 57600
  },
  "retour": {
-  "fichier": "retour.mp3",
-  "zh": "欢迎回来。"
+  "fichier": "retour.5b8400f3.mp3",
+  "zh": "欢迎回来。",
+  "duree_s": 1.25,
+  "sonie_lufs": -23.2,
+  "crete_dbtp": -9.2,
+  "octets": 31680
+ },
+ "suivre": {
+  "fichier": "suivre.4fc79043.mp3",
+  "zh": "跟我来。",
+  "duree_s": 0.75,
+  "sonie_lufs": -23.3,
+  "crete_dbtp": -11.2,
+  "octets": 19584
  }
 }

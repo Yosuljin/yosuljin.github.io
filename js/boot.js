@@ -2,6 +2,10 @@
 // right layout: cinema (FULL 3D + precise pointer) or document flow (LITE / touch).
 (function () {
   var root = document.documentElement, mode = "full";
+  // The season (js/saison.js, a classic script the page loads just before this one): the real calendar sets data-theme
+  // on <html> now, so css/saisons.css has the tint before the first paint and nothing flickers. A page without the
+  // script, a storage that refuses, a date that cannot be read: the site stays as it is.
+  try { if (window.Saison && typeof window.Saison.appliquer === "function") window.Saison.appliquer(root); } catch (e) {}
   // LITE is a dated choice (js/core/prefs.js): a bare "lite" left by a visit before 2026-10-13 no longer applies.
   try { if (localStorage.getItem("yosuljin-display-mode") === "lite@2026-10-13") mode = "lite"; } catch (e) {}
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

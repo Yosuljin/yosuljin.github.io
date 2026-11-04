@@ -10,7 +10,7 @@
 // A project's data (its parts' shapes, colours, notes) is the module named in data-module; _outils/scenes/
 // GRAMMAIRE.md says how a scene is added. The loop stops off screen, in a hidden tab and at deep rest.
 import { every, wake } from "../core/loop.js?v=20261014-r1";
-import { sfx } from "../ui/sound.js?v=20261025-r28";
+import { sfx } from "../ui/sound.js?v=20261104-r1";
 
 const html = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");

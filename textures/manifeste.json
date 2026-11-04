@@ -1,0 +1,924 @@
+{
+ "version": 1,
+ "format": "yosuljin-textures",
+ "actif": true,
+ "tailles": {
+  "2": 1024,
+  "1": 512
+ },
+ "couches": [
+  {
+   "couche": 0,
+   "id": "sol.pierre-hall",
+   "mode": "appareille",
+   "tuile_m": 2.3,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.3,
+    "echelle_rugosite": 0.55,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "couleur": [
+     0.095,
+     0.092,
+     0.088
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.0766,
+     0.0775,
+     0.0776
+    ],
+    "occlusion": 0.958,
+    "rugosite": 0.543
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.pierre-hall/1024/albedo.9a335d7e3e.webp",
+      "octets": 175984
+     },
+     "normale": {
+      "chemin": "sol.pierre-hall/1024/normale.8b2dc61438.webp",
+      "octets": 770558
+     },
+     "orm": {
+      "chemin": "sol.pierre-hall/1024/orm.4032ad80fe.webp",
+      "octets": 447088
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.pierre-hall/512/albedo.174ea9108e.webp",
+      "octets": 36342
+     },
+     "normale": {
+      "chemin": "sol.pierre-hall/512/normale.7743eaf93c.webp",
+      "octets": 155278
+     },
+     "orm": {
+      "chemin": "sol.pierre-hall/512/orm.18d29abe49.webp",
+      "octets": 102216
+     }
+    }
+   }
+  },
+  {
+   "couche": 1,
+   "id": "mur.pierre-passage",
+   "mode": "appareille",
+   "tuile_m": 2.0,
+   "gains": {
+    "gain": 0.5,
+    "saturation": 1.0,
+    "teinte": 0.4,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.1889,
+     0.1496,
+     0.1011
+    ],
+    "occlusion": 0.981,
+    "rugosite": 0.938
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.pierre-passage/1024/albedo.743c8634e7.webp",
+      "octets": 343764
+     },
+     "normale": {
+      "chemin": "mur.pierre-passage/1024/normale.675ed36e28.webp",
+      "octets": 1512270
+     },
+     "orm": {
+      "chemin": "mur.pierre-passage/1024/orm.3d850a7618.webp",
+      "octets": 471848
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.pierre-passage/512/albedo.d7144b1624.webp",
+      "octets": 86900
+     },
+     "normale": {
+      "chemin": "mur.pierre-passage/512/normale.84d4c744db.webp",
+      "octets": 387822
+     },
+     "orm": {
+      "chemin": "mur.pierre-passage/512/orm.7556a1e798.webp",
+      "octets": 111806
+     }
+    }
+   }
+  },
+  {
+   "couche": 2,
+   "id": "mur.platre-hall",
+   "mode": "isotrope",
+   "tuile_m": 3.2,
+   "gains": {
+    "gain": 0.9,
+    "saturation": 1.0,
+    "teinte": 0.0,
+    "echelle_rugosite": 1.0,
+    "relief": 1.5,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2672,
+     0.2558,
+     0.2445
+    ],
+    "occlusion": 1.0,
+    "rugosite": 0.932
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.platre-hall/1024/albedo.cd0317adbd.webp",
+      "octets": 10590
+     },
+     "normale": {
+      "chemin": "mur.platre-hall/1024/normale.fd033bb17b.webp",
+      "octets": 533274
+     },
+     "orm": {
+      "chemin": "mur.platre-hall/1024/orm.8f2d6b0fed.webp",
+      "octets": 84216
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.platre-hall/512/albedo.3707cdac3e.webp",
+      "octets": 3658
+     },
+     "normale": {
+      "chemin": "mur.platre-hall/512/normale.729ebac33e.webp",
+      "octets": 106000
+     },
+     "orm": {
+      "chemin": "mur.platre-hall/512/orm.fc37bbcc74.webp",
+      "octets": 19136
+     }
+    }
+   }
+  },
+  {
+   "couche": 3,
+   "id": "plafond.platre",
+   "mode": "isotrope",
+   "tuile_m": 1.0,
+   "gains": {
+    "gain": 0.3,
+    "saturation": 1.0,
+    "teinte": 0.0,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "contraste": 0.5
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2726,
+     0.2465,
+     0.1981
+    ],
+    "occlusion": 0.673,
+    "rugosite": 0.907
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "plafond.platre/1024/albedo.ed5574229b.webp",
+      "octets": 292850
+     },
+     "normale": {
+      "chemin": "plafond.platre/1024/normale.62c3151026.webp",
+      "octets": 1032332
+     },
+     "orm": {
+      "chemin": "plafond.platre/1024/orm.2fbab60bfc.webp",
+      "octets": 794078
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "plafond.platre/512/albedo.63c1999e3c.webp",
+      "octets": 60370
+     },
+     "normale": {
+      "chemin": "plafond.platre/512/normale.4ad0ea02d2.webp",
+      "octets": 219962
+     },
+     "orm": {
+      "chemin": "plafond.platre/512/orm.2e4161a166.webp",
+      "octets": 184146
+     }
+    }
+   }
+  },
+  {
+   "couche": 4,
+   "id": "sol.beton",
+   "mode": "isotrope",
+   "tuile_m": 3.0,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.3,
+    "echelle_rugosite": 0.6,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "couleur": [
+     0.105,
+     0.108,
+     0.115
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.0924,
+     0.0956,
+     0.0888
+    ],
+    "occlusion": 0.957,
+    "rugosite": 0.541
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.beton/1024/albedo.dde932a1cc.webp",
+      "octets": 82446
+     },
+     "normale": {
+      "chemin": "sol.beton/1024/normale.e63c294b7c.webp",
+      "octets": 911132
+     },
+     "orm": {
+      "chemin": "sol.beton/1024/orm.09e5f7b08e.webp",
+      "octets": 620560
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.beton/512/albedo.c19b783f52.webp",
+      "octets": 16430
+     },
+     "normale": {
+      "chemin": "sol.beton/512/normale.cafbc81645.webp",
+      "octets": 160596
+     },
+     "orm": {
+      "chemin": "sol.beton/512/orm.0b0a386288.webp",
+      "octets": 135024
+     }
+    }
+   }
+  },
+  {
+   "couche": 5,
+   "id": "mur.beton-banche",
+   "mode": "appareille",
+   "tuile_m": 2.16,
+   "gains": {
+    "gain": 0.53,
+    "saturation": 1.0,
+    "teinte": 0.3,
+    "echelle_rugosite": 1.0,
+    "relief": 1.4,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2575,
+     0.2253,
+     0.1566
+    ],
+    "occlusion": 0.964,
+    "rugosite": 0.774
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.beton-banche/1024/albedo.2d190616de.webp",
+      "octets": 145114
+     },
+     "normale": {
+      "chemin": "mur.beton-banche/1024/normale.559095fb20.webp",
+      "octets": 729152
+     },
+     "orm": {
+      "chemin": "mur.beton-banche/1024/orm.231a23263c.webp",
+      "octets": 614378
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.beton-banche/512/albedo.b079daf909.webp",
+      "octets": 29742
+     },
+     "normale": {
+      "chemin": "mur.beton-banche/512/normale.f6a6435de0.webp",
+      "octets": 148164
+     },
+     "orm": {
+      "chemin": "mur.beton-banche/512/orm.ca07675681.webp",
+      "octets": 138822
+     }
+    }
+   }
+  },
+  {
+   "couche": 6,
+   "id": "sol.gravier",
+   "mode": "isotrope",
+   "tuile_m": 2.0,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.5,
+    "echelle_rugosite": 1.0,
+    "relief": 0.8,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.8,
+    "couleur": [
+     0.12,
+     0.108,
+     0.095
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.4259,
+     0.4041,
+     0.35
+    ],
+    "occlusion": 0.671,
+    "rugosite": 0.473
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.gravier/1024/albedo.00636b497a.webp",
+      "octets": 509074
+     },
+     "normale": {
+      "chemin": "sol.gravier/1024/normale.e818cc971b.webp",
+      "octets": 1469138
+     },
+     "orm": {
+      "chemin": "sol.gravier/1024/orm.69d660395c.webp",
+      "octets": 995184
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.gravier/512/albedo.255e3f7126.webp",
+      "octets": 125242
+     },
+     "normale": {
+      "chemin": "sol.gravier/512/normale.d03285dfcf.webp",
+      "octets": 363932
+     },
+     "orm": {
+      "chemin": "sol.gravier/512/orm.bc074b4891.webp",
+      "octets": 233078
+     }
+    }
+   }
+  },
+  {
+   "couche": 7,
+   "id": "mur.brique-ajouree",
+   "mode": "appareille",
+   "tuile_m": 1.0,
+   "gains": {
+    "gain": 0.55,
+    "saturation": 1.0,
+    "teinte": 0.5,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.155,
+     0.0999,
+     0.0827
+    ],
+    "occlusion": 0.78,
+    "rugosite": 0.532
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.brique-ajouree/1024/albedo.ea77a832fd.webp",
+      "octets": 386610
+     },
+     "normale": {
+      "chemin": "mur.brique-ajouree/1024/normale.0f694485de.webp",
+      "octets": 1226770
+     },
+     "orm": {
+      "chemin": "mur.brique-ajouree/1024/orm.f32f2e0a76.webp",
+      "octets": 640472
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.brique-ajouree/512/albedo.06d3f1fbcd.webp",
+      "octets": 81666
+     },
+     "normale": {
+      "chemin": "mur.brique-ajouree/512/normale.e13c58dfaf.webp",
+      "octets": 287630
+     },
+     "orm": {
+      "chemin": "mur.brique-ajouree/512/orm.f1de1a23d8.webp",
+      "octets": 165980
+     }
+    }
+   }
+  },
+  {
+   "couche": 8,
+   "id": "sol.brique",
+   "mode": "appareille",
+   "tuile_m": 2.0,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.0,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "couleur": [
+     0.13,
+     0.05,
+     0.035
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2219,
+     0.1647,
+     0.12
+    ],
+    "occlusion": 0.825,
+    "rugosite": 0.799
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.brique/1024/albedo.a09033fc7d.webp",
+      "octets": 448370
+     },
+     "normale": {
+      "chemin": "sol.brique/1024/normale.707d00bc8c.webp",
+      "octets": 1330428
+     },
+     "orm": {
+      "chemin": "sol.brique/1024/orm.8ac2b5f4eb.webp",
+      "octets": 760092
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.brique/512/albedo.8b00b17fdf.webp",
+      "octets": 94482
+     },
+     "normale": {
+      "chemin": "sol.brique/512/normale.cbf19cad18.webp",
+      "octets": 286838
+     },
+     "orm": {
+      "chemin": "sol.brique/512/orm.b86fa51b59.webp",
+      "octets": 164234
+     }
+    }
+   }
+  },
+  {
+   "couche": 9,
+   "id": "mur.platre-ecriture",
+   "mode": "isotrope",
+   "tuile_m": 4.0,
+   "gains": {
+    "gain": 0.5,
+    "saturation": 1.0,
+    "teinte": 0.0,
+    "echelle_rugosite": 1.0,
+    "relief": 1.5,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "contraste": 0.75
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2483,
+     0.2061,
+     0.1674
+    ],
+    "occlusion": 1.0,
+    "rugosite": 0.911
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.platre-ecriture/1024/albedo.6987e2f919.webp",
+      "octets": 82240
+     },
+     "normale": {
+      "chemin": "mur.platre-ecriture/1024/normale.567d74df46.webp",
+      "octets": 610098
+     },
+     "orm": {
+      "chemin": "mur.platre-ecriture/1024/orm.d64549dfd2.webp",
+      "octets": 144552
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.platre-ecriture/512/albedo.2b57b65b6f.webp",
+      "octets": 19162
+     },
+     "normale": {
+      "chemin": "mur.platre-ecriture/512/normale.de86b42b69.webp",
+      "octets": 124430
+     },
+     "orm": {
+      "chemin": "mur.platre-ecriture/512/orm.207fbb17ab.webp",
+      "octets": 34686
+     }
+    }
+   }
+  },
+  {
+   "couche": 10,
+   "id": "sol.parquet",
+   "mode": "appareille",
+   "tuile_m": 1.7,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.35,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.3,
+    "couleur": [
+     0.035,
+     0.02,
+     0.0116
+    ],
+    "rotation": 1
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2173,
+     0.1179,
+     0.0554
+    ],
+    "occlusion": 0.912,
+    "rugosite": 0.471
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.parquet/1024/albedo.6372c4634a.webp",
+      "octets": 181952
+     },
+     "normale": {
+      "chemin": "sol.parquet/1024/normale.01c017c7e3.webp",
+      "octets": 535268
+     },
+     "orm": {
+      "chemin": "sol.parquet/1024/orm.e80eb48e2c.webp",
+      "octets": 513878
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.parquet/512/albedo.0b51afef66.webp",
+      "octets": 37758
+     },
+     "normale": {
+      "chemin": "sol.parquet/512/normale.3f93113618.webp",
+      "octets": 107320
+     },
+     "orm": {
+      "chemin": "sol.parquet/512/orm.3bf2cdb819.webp",
+      "octets": 122988
+     }
+    }
+   }
+  },
+  {
+   "couche": 11,
+   "id": "sol.terrazzo",
+   "mode": "appareille",
+   "tuile_m": 2.0,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.15,
+    "echelle_rugosite": 1.0,
+    "relief": 0.6,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "couleur": [
+     0.2,
+     0.19,
+     0.17
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2577,
+     0.1596,
+     0.1012
+    ],
+    "occlusion": 0.991,
+    "rugosite": 0.283
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.terrazzo/1024/albedo.262345c2f6.webp",
+      "octets": 468174
+     },
+     "normale": {
+      "chemin": "sol.terrazzo/1024/normale.d66bf539d8.webp",
+      "octets": 287906
+     },
+     "orm": {
+      "chemin": "sol.terrazzo/1024/orm.ddf62c5e54.webp",
+      "octets": 278436
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.terrazzo/512/albedo.421cc4dc1e.webp",
+      "octets": 105454
+     },
+     "normale": {
+      "chemin": "sol.terrazzo/512/normale.5b72692882.webp",
+      "octets": 18216
+     },
+     "orm": {
+      "chemin": "sol.terrazzo/512/orm.48dcf6d774.webp",
+      "octets": 53976
+     }
+    }
+   }
+  },
+  {
+   "couche": 12,
+   "id": "sol.carreaux",
+   "mode": "appareille",
+   "tuile_m": 1.5,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.0,
+    "echelle_rugosite": 0.8,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "couleur": [
+     0.075,
+     0.028,
+     0.02
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.168,
+     0.1082,
+     0.0696
+    ],
+    "occlusion": 0.997,
+    "rugosite": 0.584
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.carreaux/1024/albedo.16665b7793.webp",
+      "octets": 168400
+     },
+     "normale": {
+      "chemin": "sol.carreaux/1024/normale.192c8b5853.webp",
+      "octets": 719780
+     },
+     "orm": {
+      "chemin": "sol.carreaux/1024/orm.39b651d24b.webp",
+      "octets": 394340
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.carreaux/512/albedo.fa485102b6.webp",
+      "octets": 32282
+     },
+     "normale": {
+      "chemin": "sol.carreaux/512/normale.44d7fa8612.webp",
+      "octets": 146948
+     },
+     "orm": {
+      "chemin": "sol.carreaux/512/orm.6d7cd66364.webp",
+      "octets": 93260
+     }
+    }
+   }
+  },
+  {
+   "couche": 13,
+   "id": "mur.carreaux-photo",
+   "mode": "appareille",
+   "tuile_m": 1.27,
+   "gains": {
+    "gain": 0.8,
+    "saturation": 1.0,
+    "teinte": 0.3,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.04,
+    "rotation": 1
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.6243,
+     0.5806,
+     0.4865
+    ],
+    "occlusion": 0.925,
+    "rugosite": 0.242
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "mur.carreaux-photo/1024/albedo.5cf1626871.webp",
+      "octets": 96320
+     },
+     "normale": {
+      "chemin": "mur.carreaux-photo/1024/normale.8fea82b7a3.webp",
+      "octets": 756460
+     },
+     "orm": {
+      "chemin": "mur.carreaux-photo/1024/orm.6ca94b2ce5.webp",
+      "octets": 406062
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "mur.carreaux-photo/512/albedo.5c1a70389e.webp",
+      "octets": 31768
+     },
+     "normale": {
+      "chemin": "mur.carreaux-photo/512/normale.29edebf027.webp",
+      "octets": 168304
+     },
+     "orm": {
+      "chemin": "mur.carreaux-photo/512/orm.bc385d8d65.webp",
+      "octets": 98112
+     }
+    }
+   }
+  },
+  {
+   "couche": 14,
+   "id": "sol.tapis-laine",
+   "mode": "isotrope",
+   "tuile_m": 1.7,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.3,
+    "echelle_rugosite": 1.0,
+    "relief": 2.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.95,
+    "couleur": [
+     0.046,
+     0.039,
+     0.041
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.5013,
+     0.4372,
+     0.2959
+    ],
+    "occlusion": 0.925,
+    "rugosite": 0.648
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.tapis-laine/1024/albedo.67fc4d7d7a.webp",
+      "octets": 194382
+     },
+     "normale": {
+      "chemin": "sol.tapis-laine/1024/normale.b1c7e4f978.webp",
+      "octets": 1423486
+     },
+     "orm": {
+      "chemin": "sol.tapis-laine/1024/orm.07c2a7cf98.webp",
+      "octets": 709180
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.tapis-laine/512/albedo.2bb24fb08a.webp",
+      "octets": 52482
+     },
+     "normale": {
+      "chemin": "sol.tapis-laine/512/normale.d70be28bb5.webp",
+      "octets": 351638
+     },
+     "orm": {
+      "chemin": "sol.tapis-laine/512/orm.b91b2499cb.webp",
+      "octets": 164070
+     }
+    }
+   }
+  },
+  {
+   "couche": 15,
+   "id": "sol.terre-mousse",
+   "mode": "isotrope",
+   "tuile_m": 3.0,
+   "gains": {
+    "gain": 1.0,
+    "saturation": 1.0,
+    "teinte": 0.5,
+    "echelle_rugosite": 1.0,
+    "relief": 1.0,
+    "rugosite_decalage": 0,
+    "rugosite_min": 0.85,
+    "couleur": [
+     0.035,
+     0.027,
+     0.021
+    ]
+   },
+   "moyennes": {
+    "albedo_lin": [
+     0.2952,
+     0.1792,
+     0.0569
+    ],
+    "occlusion": 0.601,
+    "rugosite": 0.933
+   },
+   "fichiers": {
+    "1024": {
+     "albedo": {
+      "chemin": "sol.terre-mousse/1024/albedo.ea2c3b03dc.webp",
+      "octets": 502758
+     },
+     "normale": {
+      "chemin": "sol.terre-mousse/1024/normale.e38677b867.webp",
+      "octets": 1682224
+     },
+     "orm": {
+      "chemin": "sol.terre-mousse/1024/orm.aac2a999ab.webp",
+      "octets": 956200
+     }
+    },
+    "512": {
+     "albedo": {
+      "chemin": "sol.terre-mousse/512/albedo.d772d778a6.webp",
+      "octets": 123300
+     },
+     "normale": {
+      "chemin": "sol.terre-mousse/512/normale.aefeadd4eb.webp",
+      "octets": 413488
+     },
+     "orm": {
+      "chemin": "sol.terre-mousse/512/orm.61adebffe2.webp",
+      "octets": 256532
+     }
+    }
+   }
+  }
+ ]
+}

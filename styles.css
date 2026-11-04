@@ -83,8 +83,8 @@ svg.arrow{display:inline-block;flex:none;width:12px;height:12px;vertical-align:-
 .topbar{position:fixed;top:0;left:0;right:0;z-index:9000;height:88px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gutter);pointer-events:none}
 .topbar>*{pointer-events:auto}
 /* Every control of the bar takes a finger-sized band (44 px high) without changing its look. */
-:is(.mode-toggle,.sound-toggle,.fullscreen-toggle,.menu-toggle,.brand){position:relative}
-:is(.mode-toggle,.sound-toggle,.fullscreen-toggle,.menu-toggle,.brand)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+:is(.mode-toggle,.sound-toggle,.sound-adjust,.fullscreen-toggle,.menu-toggle,.brand){position:relative}
+:is(.mode-toggle,.sound-toggle,.sound-adjust,.fullscreen-toggle,.menu-toggle,.brand)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 /* Scrolling documents slide under a solid band so the chrome never sits on text. */
 html:not(.cinema) .topbar{background:linear-gradient(rgba(6,4,11,.97) 74%,rgba(6,4,11,0))}
 /* The home in FULL leaves for the museum's hall at once (js/boot.js): nothing of it shows meanwhile. */
@@ -114,9 +114,9 @@ html.mode-lite .mode-toggle{color:var(--muted)}
 html:not(.mode-lite) .sound-toggle.is-on.is-playing .sound-bars::before{animation:soundEq .96s steps(12) infinite}
 @keyframes soundEq{to{transform:translateY(-132px)}}
 .top-meta{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:22px;font-size:var(--label);color:var(--dim);pointer-events:none}
-/* Centred on the page, the label needs the whole bar: below 1280 px it would slide under the controls or touch
-   them (the longest label, AETHER / CARTOGRAPHIE, keeps a clear gap from 1280 px). */
-@media(max-width:1279px){.top-meta{display:none}}
+/* Centred on the page, the label needs the whole bar: below 1460 px it would slide under the controls or touch
+   them (the longest label, AETHER / CARTOGRAPHIE, keeps a clear gap from 1460 px, with the "Régler" button of the sound). */
+@media(max-width:1459px){.top-meta{display:none}}
 .menu-toggle{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);background:rgba(6,4,11,.72);cursor:pointer;font:500 10px var(--mono);letter-spacing:.18em;transition:border-color .35s,color .35s,transform .45s var(--ease)}
 .menu-toggle:hover,.menu-toggle:focus-visible{border-color:var(--rose);color:var(--rose)}
 .menu-icon{position:relative;display:flex;flex-direction:column;gap:5px;width:18px}
@@ -1550,6 +1550,44 @@ html.channel-pending::after{bottom:0;background:linear-gradient(to bottom,#fff 0
   .aether-graph .aether-links path{stroke:CanvasText!important}
   .aether-graph :is(.core-halo,.aether-pulses){display:none}
 }
+
+/* 20b · MIXEUR — the "Régler" button beside SON and the panel of its bars, three or four (js/ui/mixeur.js builds both). The button is SON's
+   sibling in look; the panel is a non-modal dialog under the bar, a plate like the site's others. The bars are native range inputs
+   (arrows, Home, End), 44 px high to take a finger; the track and the thumb are drawn to the site's palette (unfilled track 3.9:1,
+   --rose thumb 9:1 on the plate). Nothing moves for a reader who asks for less motion. */
+.sound-adjust{display:flex;align-items:center;gap:7px;height:29px;padding:0 9px;border:1px solid var(--line);background:rgba(6,4,11,.5);color:var(--muted);font:500 10px var(--mono);letter-spacing:.16em;cursor:pointer;transition:border-color .3s,color .3s,background .3s}
+.sound-adjust:hover,.sound-adjust:focus-visible,.sound-adjust.is-open{border-color:var(--rose);color:var(--rose)}
+.sound-adjust-icon{display:grid;gap:4px;width:12px}
+.sound-adjust-icon i{position:relative;display:block;height:1px;background:currentColor}
+.sound-adjust-icon i::after{content:"";position:absolute;top:-2px;left:var(--x,2px);width:2px;height:5px;background:currentColor}
+.sound-adjust-icon i:nth-child(1){--x:7px}.sound-adjust-icon i:nth-child(2){--x:2px}.sound-adjust-icon i:nth-child(3){--x:5px}
+.mixeur:not([open]){display:none}
+.mixeur{position:fixed;top:calc(92px + env(safe-area-inset-top,0px));left:var(--gutter);z-index:9100;box-sizing:border-box;width:min(340px,calc(100vw - 2 * var(--gutter)));max-height:calc(100dvh - 108px - env(safe-area-inset-top,0px));overflow:auto;margin:0;padding:12px 18px 16px;border:1px solid var(--line);background:rgba(8,5,14,.97);color:var(--paper);box-shadow:0 18px 60px rgba(0,0,0,.55);font-family:var(--sans)}
+.mixeur-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.mixeur-titre{margin:0;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.mixeur-fermer,.mixeur-remettre{min-height:44px;padding:0 10px;border:1px solid transparent;background:none;color:var(--muted);font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:border-color .3s,color .3s}
+.mixeur-remettre{border-color:var(--line)}
+.mixeur-fermer:hover,.mixeur-fermer:focus-visible,.mixeur-remettre:hover,.mixeur-remettre:focus-visible{border-color:var(--rose);color:var(--rose)}
+.mixeur-note{margin:0 0 8px;padding:8px 10px;border:1px solid var(--line-2);font-size:13px;line-height:1.45;color:var(--paper)}
+.mixeur-note:empty{margin:0;padding:0;border:0}
+.mixeur-liste{display:grid;gap:6px}
+.mixeur-barre{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nom valeur" "curseur remettre";align-items:center;column-gap:10px}
+.mixeur-barre[hidden]{display:none}
+.mixeur-nom{grid-area:nom;font:500 12px var(--mono);letter-spacing:.06em;color:var(--paper)}
+.mixeur-valeur{grid-area:valeur;font:400 12px var(--mono);letter-spacing:.06em;color:var(--muted);text-align:right;min-width:4ch}
+.mixeur-curseur{--p:50%;grid-area:curseur;width:100%;min-width:0;height:44px;margin:0;padding:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.mixeur-remettre{grid-area:remettre}
+.mixeur-curseur::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--rose) var(--p),rgba(196,171,187,.6) var(--p))}
+.mixeur-curseur::-moz-range-track{height:2px;background:linear-gradient(to right,var(--rose) var(--p),rgba(196,171,187,.6) var(--p))}
+.mixeur-curseur::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-10px;border:1px solid var(--ink);border-radius:0;background:var(--rose)}
+.mixeur-curseur::-moz-range-thumb{width:12px;height:20px;border:1px solid var(--ink);border-radius:0;background:var(--rose)}
+.mixeur-curseur:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.mixeur[open]{animation:mixeurIn .22s var(--ease) both}}
+@keyframes mixeurIn{from{opacity:0;transform:translateY(-6px)}}
+@media (max-width:900px){.sound-adjust-word{display:none}.sound-adjust{height:27px;width:36px;padding:0;justify-content:center}.sound-adjust::before{left:-4px;right:-4px}}
+@media (max-width:700px){.mixeur{left:14px;right:14px;width:auto;max-width:380px}}
+@media (max-height:520px) and (min-width:560px){.mixeur{width:min(640px,calc(100vw - 2 * var(--gutter)))}.mixeur-liste{grid-template-columns:1fr 1fr;column-gap:24px}}
+@media (forced-colors:active){.mixeur{border-color:CanvasText}.mixeur-curseur::-webkit-slider-thumb{background:Highlight}.mixeur-curseur::-moz-range-thumb{background:Highlight}.mixeur-curseur::-webkit-slider-runnable-track,.mixeur-curseur::-moz-range-track{background:linear-gradient(to right,Highlight var(--p),GrayText var(--p))}}
 
 /* 21 · PAPIER — printed, a page is ink on white. What only works on a screen stays there (the bar and the menu, the
    tube and its standby screen, the worlds, the museum); every text is black and every reveal done; a link to another

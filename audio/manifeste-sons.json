@@ -1,0 +1,1583 @@
+{
+ "sr": 48000,
+ "chaine_db": 1.4,
+ "chaine_voix_db": 4.25,
+ "fichiers": [
+  {
+   "id": "musique/aether/arrivee",
+   "duree_s": 28.14,
+   "echantillons": 1350720,
+   "canaux": 2,
+   "crete_dbfs": -8.11,
+   "laeq_dba": -26,
+   "crete125_dba": -19.85,
+   "part_grave_150": 0.076,
+   "saut_max": 0.03837,
+   "continu": 0,
+   "correlation_lr": 0.537,
+   "repli_mono_db": -1.15,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 450659,
+    "m4a": 507912,
+    "mp3": 564044
+   },
+   "empreintes": {
+    "opus": "0b18004c9acfed29",
+    "m4a": "61ec71a1f375996a",
+    "mp3": "d157fcf5e0ea871a"
+   }
+  },
+  {
+   "id": "musique/aether/ciel",
+   "duree_s": 31.08,
+   "echantillons": 1491840,
+   "canaux": 2,
+   "crete_dbfs": -8.88,
+   "laeq_dba": -26,
+   "crete125_dba": -20.12,
+   "part_grave_150": 0.068,
+   "saut_max": 0.033,
+   "continu": 0,
+   "correlation_lr": 0.484,
+   "repli_mono_db": -1.31,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 500059,
+    "m4a": 558757,
+    "mp3": 622604
+   },
+   "empreintes": {
+    "opus": "06ca6c4c53416342",
+    "m4a": "079437faf0b5e621",
+    "mp3": "281b229221768426"
+   }
+  },
+  {
+   "id": "musique/aether/echo",
+   "duree_s": 19.24,
+   "echantillons": 923520,
+   "canaux": 2,
+   "crete_dbfs": -12.86,
+   "laeq_dba": -26,
+   "crete125_dba": -20.28,
+   "part_grave_150": 0,
+   "saut_max": 0.03025,
+   "continu": 0,
+   "correlation_lr": 0.651,
+   "repli_mono_db": -0.94,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 425852,
+    "m4a": 335486,
+    "mp3": 385964
+   },
+   "empreintes": {
+    "opus": "ed6b50670773258f",
+    "m4a": "6bf2758e91b156e0",
+    "mp3": "cd40959522a5d41f"
+   }
+  },
+  {
+   "id": "musique/aether/gouttes",
+   "duree_s": 17.12,
+   "echantillons": 821760,
+   "canaux": 2,
+   "crete_dbfs": -8.64,
+   "laeq_dba": -26,
+   "crete125_dba": -19.06,
+   "part_grave_150": 0,
+   "saut_max": 0.04552,
+   "continu": 0,
+   "correlation_lr": 0.348,
+   "repli_mono_db": -1.91,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 347636,
+    "m4a": 281625,
+    "mp3": 343724
+   },
+   "empreintes": {
+    "opus": "ea512c5296e9c160",
+    "m4a": "ec4bf28a19db0a1a",
+    "mp3": "82a66b2c749f3ed1"
+   }
+  },
+  {
+   "id": "musique/aether/lueur",
+   "duree_s": 22.16,
+   "echantillons": 1063680,
+   "canaux": 2,
+   "crete_dbfs": -12.08,
+   "laeq_dba": -26,
+   "crete125_dba": -19.62,
+   "part_grave_150": 0,
+   "saut_max": 0.03276,
+   "continu": 0,
+   "correlation_lr": 0.673,
+   "repli_mono_db": -0.86,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 471856,
+    "m4a": 395733,
+    "mp3": 444524
+   },
+   "empreintes": {
+    "opus": "162add3d5a2e7a06",
+    "m4a": "10eed958bea3fa5a",
+    "mp3": "b8eb6c4161291841"
+   }
+  },
+  {
+   "id": "musique/aether/pas-de-cote",
+   "duree_s": 26.88,
+   "echantillons": 1290240,
+   "canaux": 2,
+   "crete_dbfs": -3.83,
+   "laeq_dba": -26,
+   "crete125_dba": -20.31,
+   "part_grave_150": 0.242,
+   "saut_max": 0.04218,
+   "continu": 0,
+   "correlation_lr": 0.664,
+   "repli_mono_db": -0.89,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 395317,
+    "m4a": 488322,
+    "mp3": 538604
+   },
+   "empreintes": {
+    "opus": "634b60ee91d6c8c8",
+    "m4a": "99d46aa05b10e072",
+    "mp3": "90e1b03c7373d1bc"
+   }
+  },
+  {
+   "id": "musique/aether/reponse",
+   "duree_s": 28.34,
+   "echantillons": 1360320,
+   "canaux": 2,
+   "crete_dbfs": -8.63,
+   "laeq_dba": -26,
+   "crete125_dba": -19.63,
+   "part_grave_150": 0.107,
+   "saut_max": 0.03838,
+   "continu": 0,
+   "correlation_lr": 0.734,
+   "repli_mono_db": -0.65,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 449293,
+    "m4a": 508662,
+    "mp3": 567884
+   },
+   "empreintes": {
+    "opus": "1518d64de6dd62f0",
+    "m4a": "9ffbed1319257c7f",
+    "mp3": "fe5d79d9a6e3acb4"
+   }
+  },
+  {
+   "id": "musique/aether/retour",
+   "duree_s": 26.38,
+   "echantillons": 1266240,
+   "canaux": 2,
+   "crete_dbfs": -6.87,
+   "laeq_dba": -26,
+   "crete125_dba": -19.97,
+   "part_grave_150": 0.19,
+   "saut_max": 0.03778,
+   "continu": 0,
+   "correlation_lr": 0.624,
+   "repli_mono_db": -0.93,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 395961,
+    "m4a": 472785,
+    "mp3": 529004
+   },
+   "empreintes": {
+    "opus": "9f1dd1a4ff4e0e24",
+    "m4a": "25b22a2d0537f3f7",
+    "mp3": "e28b001da22ebe9b"
+   }
+  },
+  {
+   "id": "musique/aether/theme-haut",
+   "duree_s": 25.88,
+   "echantillons": 1242240,
+   "canaux": 2,
+   "crete_dbfs": -7.53,
+   "laeq_dba": -26,
+   "crete125_dba": -19.98,
+   "part_grave_150": 0,
+   "saut_max": 0.06191,
+   "continu": 0,
+   "correlation_lr": 0.247,
+   "repli_mono_db": -2.09,
+   "cible_sortie_dba": -54,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -29.4,
+   "gain_lecture": 0.0339,
+   "tailles": {
+    "opus": 435560,
+    "m4a": 471490,
+    "mp3": 518924
+   },
+   "empreintes": {
+    "opus": "115c4b23a79ad13b",
+    "m4a": "9ee391cb1f619255",
+    "mp3": "23008ac16c8f63af"
+   }
+  },
+  {
+   "id": "musique/dehors/seuil-dehors",
+   "duree_s": 12.82,
+   "echantillons": 615360,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -27.51,
+   "crete125_dba": -13,
+   "part_grave_150": 0,
+   "saut_max": 0.05566,
+   "continu": 0.000014,
+   "correlation_lr": 0.883,
+   "repli_mono_db": -0.27,
+   "cible_sortie_dba": -60,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.4,
+   "gain_lecture": 0.01699,
+   "reduction_crete_db": 1.51,
+   "tailles": {
+    "opus": 132646,
+    "m4a": 181898,
+    "mp3": 257804
+   },
+   "empreintes": {
+    "opus": "335937378b58ec27",
+    "m4a": "b15e8b27948d5ccd",
+    "mp3": "7bc11260046ea6ec"
+   }
+  },
+  {
+   "id": "musique/ecriture/arrivee",
+   "duree_s": 16.4,
+   "echantillons": 787200,
+   "canaux": 2,
+   "crete_dbfs": -4.83,
+   "laeq_dba": -26,
+   "crete125_dba": -21.16,
+   "part_grave_150": 0.13,
+   "saut_max": 0.0387,
+   "continu": 0,
+   "correlation_lr": 0.575,
+   "repli_mono_db": -1.16,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 238376,
+    "m4a": 301238,
+    "mp3": 329324
+   },
+   "empreintes": {
+    "opus": "f4327bf5af0ed7d4",
+    "m4a": "6d1ac9b39e1d0e72",
+    "mp3": "ac51ea1293ebc9df"
+   }
+  },
+  {
+   "id": "musique/ecriture/bas",
+   "duree_s": 14.44,
+   "echantillons": 693120,
+   "canaux": 2,
+   "crete_dbfs": -4.47,
+   "laeq_dba": -26,
+   "crete125_dba": -21.18,
+   "part_grave_150": 0.127,
+   "saut_max": 0.03416,
+   "continu": 0,
+   "correlation_lr": 0.532,
+   "repli_mono_db": -1.29,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 198459,
+    "m4a": 264614,
+    "mp3": 289964
+   },
+   "empreintes": {
+    "opus": "e7d2db32dc605a79",
+    "m4a": "c093b30bd5176b88",
+    "mp3": "67ec380b991fd35a"
+   }
+  },
+  {
+   "id": "musique/ecriture/clarinette",
+   "duree_s": 15.34,
+   "echantillons": 736320,
+   "canaux": 2,
+   "crete_dbfs": -5.96,
+   "laeq_dba": -26,
+   "crete125_dba": -21.84,
+   "part_grave_150": 0.046,
+   "saut_max": 0.04741,
+   "continu": 0,
+   "correlation_lr": 0.504,
+   "repli_mono_db": -1.27,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 226499,
+    "m4a": 281739,
+    "mp3": 308204
+   },
+   "empreintes": {
+    "opus": "c81a136e86c6724a",
+    "m4a": "36f8317ac5052856",
+    "mp3": "6767c86cf87e0e14"
+   }
+  },
+  {
+   "id": "musique/ecriture/echo",
+   "duree_s": 10.44,
+   "echantillons": 501120,
+   "canaux": 2,
+   "crete_dbfs": -7.37,
+   "laeq_dba": -26,
+   "crete125_dba": -21.11,
+   "part_grave_150": 0,
+   "saut_max": 0.03604,
+   "continu": 0,
+   "correlation_lr": 0.605,
+   "repli_mono_db": -0.99,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 167785,
+    "m4a": 191367,
+    "mp3": 209804
+   },
+   "empreintes": {
+    "opus": "b476a6fe96714089",
+    "m4a": "da762b9c96e4224e",
+    "mp3": "5d4873d4d3072c66"
+   }
+  },
+  {
+   "id": "musique/ecriture/marge",
+   "duree_s": 17.3,
+   "echantillons": 830400,
+   "canaux": 2,
+   "crete_dbfs": -6.16,
+   "laeq_dba": -26,
+   "crete125_dba": -21.67,
+   "part_grave_150": 0,
+   "saut_max": 0.04943,
+   "continu": 0,
+   "correlation_lr": 0.459,
+   "repli_mono_db": -1.49,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 287005,
+    "m4a": 316647,
+    "mp3": 347084
+   },
+   "empreintes": {
+    "opus": "2db3c745cd2c52f0",
+    "m4a": "7d9482e81e9c659b",
+    "mp3": "bbc511ae0f732d31"
+   }
+  },
+  {
+   "id": "musique/ecriture/nappe",
+   "duree_s": 20.26,
+   "echantillons": 972480,
+   "canaux": 2,
+   "crete_dbfs": -3.44,
+   "laeq_dba": -26,
+   "crete125_dba": -21.97,
+   "part_grave_150": 0.102,
+   "saut_max": 0.03564,
+   "continu": 0,
+   "correlation_lr": 0.574,
+   "repli_mono_db": -1.12,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 289640,
+    "m4a": 372298,
+    "mp3": 406604
+   },
+   "empreintes": {
+    "opus": "1a8edcbe309e69ec",
+    "m4a": "4317b4128f72826f",
+    "mp3": "d58de3936ef3dc8e"
+   }
+  },
+  {
+   "id": "musique/ecriture/page",
+   "duree_s": 9.08,
+   "echantillons": 435840,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -30.31,
+   "crete125_dba": -18.26,
+   "part_grave_150": 0.186,
+   "saut_max": 0.03289,
+   "continu": 0.000034,
+   "correlation_lr": 0.906,
+   "repli_mono_db": -0.24,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -30.14,
+   "gain_lecture": 0.03113,
+   "reduction_crete_db": 3.05,
+   "tailles": {
+    "opus": 122230,
+    "m4a": 146856,
+    "mp3": 182924
+   },
+   "empreintes": {
+    "opus": "5250c5fed4a5dabd",
+    "m4a": "8b2faec4103fca04",
+    "mp3": "7345626467b1dae8"
+   }
+  },
+  {
+   "id": "musique/ecriture/reponse",
+   "duree_s": 16.08,
+   "echantillons": 771840,
+   "canaux": 2,
+   "crete_dbfs": -6.62,
+   "laeq_dba": -26,
+   "crete125_dba": -21.1,
+   "part_grave_150": 0.04,
+   "saut_max": 0.0402,
+   "continu": 0,
+   "correlation_lr": 0.619,
+   "repli_mono_db": -1.02,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 252128,
+    "m4a": 295487,
+    "mp3": 322604
+   },
+   "empreintes": {
+    "opus": "da39a09cfce91188",
+    "m4a": "0155cc60e507287f",
+    "mp3": "ad9ff8d3ac0404bf"
+   }
+  },
+  {
+   "id": "musique/ecriture/retour",
+   "duree_s": 21.88,
+   "echantillons": 1050240,
+   "canaux": 2,
+   "crete_dbfs": -4,
+   "laeq_dba": -26,
+   "crete125_dba": -20.16,
+   "part_grave_150": 0,
+   "saut_max": 0.06984,
+   "continu": 0,
+   "correlation_lr": 0.532,
+   "repli_mono_db": -1.24,
+   "cible_sortie_dba": -56,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.4,
+   "gain_lecture": 0.02693,
+   "tailles": {
+    "opus": 344409,
+    "m4a": 399160,
+    "mp3": 438764
+   },
+   "empreintes": {
+    "opus": "9feb9d3aca5df029",
+    "m4a": "eef57620b71d06db",
+    "mp3": "6af9f58a34a2b5f8"
+   }
+  },
+  {
+   "id": "musique/hall/arrivee",
+   "duree_s": 15,
+   "echantillons": 720000,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.75,
+   "crete125_dba": -11.86,
+   "part_grave_150": 0,
+   "saut_max": 0.15329,
+   "continu": 0.000001,
+   "correlation_lr": 0.769,
+   "repli_mono_db": -0.6,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.54,
+   "gain_lecture": 0.0149,
+   "reduction_crete_db": 4.89,
+   "tailles": {
+    "opus": 194297,
+    "m4a": 210754,
+    "mp3": 301004
+   },
+   "empreintes": {
+    "opus": "b69f4e5773918b11",
+    "m4a": "763365ec788d30ad",
+    "mp3": "38ae5cc009825261"
+   }
+  },
+  {
+   "id": "musique/hall/bas",
+   "duree_s": 15.48,
+   "echantillons": 743040,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -34.04,
+   "crete125_dba": -20.17,
+   "part_grave_150": 0.013,
+   "saut_max": 0.02236,
+   "continu": 0.000117,
+   "correlation_lr": 0.803,
+   "repli_mono_db": -0.58,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -28.23,
+   "gain_lecture": 0.03878,
+   "reduction_crete_db": 3.87,
+   "tailles": {
+    "opus": 162353,
+    "m4a": 219594,
+    "mp3": 310604
+   },
+   "empreintes": {
+    "opus": "1273bd248381466f",
+    "m4a": "504e85bb538d2808",
+    "mp3": "82e267ff8861bb62"
+   }
+  },
+  {
+   "id": "musique/hall/cloches",
+   "duree_s": 12.12,
+   "echantillons": 581760,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.24,
+   "crete125_dba": -8.98,
+   "part_grave_150": 0,
+   "saut_max": 0.06947,
+   "continu": 0,
+   "correlation_lr": 0.841,
+   "repli_mono_db": -0.37,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -39.42,
+   "gain_lecture": 0.01069,
+   "reduction_crete_db": 7.26,
+   "tailles": {
+    "opus": 127878,
+    "m4a": 158957,
+    "mp3": 243404
+   },
+   "empreintes": {
+    "opus": "454ad6f0e75f8b24",
+    "m4a": "3ff75b34e92baba9",
+    "mp3": "7a79f8e8731e7d02"
+   }
+  },
+  {
+   "id": "musique/hall/echo",
+   "duree_s": 10.62,
+   "echantillons": 509760,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.83,
+   "crete125_dba": -12.01,
+   "part_grave_150": 0,
+   "saut_max": 0.07892,
+   "continu": 0.000013,
+   "correlation_lr": 0.832,
+   "repli_mono_db": -0.39,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.39,
+   "gain_lecture": 0.01516,
+   "reduction_crete_db": 4.82,
+   "tailles": {
+    "opus": 112645,
+    "m4a": 150147,
+    "mp3": 213644
+   },
+   "empreintes": {
+    "opus": "e748dedd5b6280c0",
+    "m4a": "b732a72e48e4e993",
+    "mp3": "112a90a8f0d8201d"
+   }
+  },
+  {
+   "id": "musique/hall/quinte",
+   "duree_s": 9.26,
+   "echantillons": 444480,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.29,
+   "crete125_dba": -12.45,
+   "part_grave_150": 0,
+   "saut_max": 0.06466,
+   "continu": 0.000012,
+   "correlation_lr": 0.866,
+   "repli_mono_db": -0.31,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.95,
+   "gain_lecture": 0.01595,
+   "reduction_crete_db": 3.84,
+   "tailles": {
+    "opus": 107390,
+    "m4a": 128410,
+    "mp3": 186284
+   },
+   "empreintes": {
+    "opus": "2454059092dbfdc5",
+    "m4a": "009749b40972db93",
+    "mp3": "b82d17e62b95910b"
+   }
+  },
+  {
+   "id": "musique/hall/retour",
+   "duree_s": 20.94,
+   "echantillons": 1005120,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.22,
+   "crete125_dba": -12.39,
+   "part_grave_150": 0,
+   "saut_max": 0.10476,
+   "continu": 0,
+   "correlation_lr": 0.84,
+   "repli_mono_db": -0.39,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.01,
+   "gain_lecture": 0.01584,
+   "reduction_crete_db": 3.83,
+   "tailles": {
+    "opus": 277181,
+    "m4a": 289692,
+    "mp3": 420044
+   },
+   "empreintes": {
+    "opus": "f14e6b66acfbb510",
+    "m4a": "4a4b8a7c3c9cf588",
+    "mp3": "8ba2b02cc0bce33a"
+   }
+  },
+  {
+   "id": "musique/hall/souffle",
+   "duree_s": 15.8,
+   "echantillons": 758400,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.04,
+   "crete125_dba": -13,
+   "part_grave_150": 0,
+   "saut_max": 0.06183,
+   "continu": 0,
+   "correlation_lr": 0.896,
+   "repli_mono_db": -0.25,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.4,
+   "gain_lecture": 0.01699,
+   "reduction_crete_db": 3.04,
+   "tailles": {
+    "opus": 194322,
+    "m4a": 223581,
+    "mp3": 317324
+   },
+   "empreintes": {
+    "opus": "f20c9f7db1cdfbe3",
+    "m4a": "9680a58cdb734bd0",
+    "mp3": "387c39ad2d585283"
+   }
+  },
+  {
+   "id": "musique/hall/theme-bas",
+   "duree_s": 16.88,
+   "echantillons": 810240,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -29.44,
+   "crete125_dba": -17.44,
+   "part_grave_150": 0.002,
+   "saut_max": 0.03991,
+   "continu": 0.00016,
+   "correlation_lr": 0.836,
+   "repli_mono_db": -0.41,
+   "cible_sortie_dba": -57,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -30.96,
+   "gain_lecture": 0.02832,
+   "reduction_crete_db": 2,
+   "tailles": {
+    "opus": 206824,
+    "m4a": 237500,
+    "mp3": 338924
+   },
+   "empreintes": {
+    "opus": "516e2f993555dc9d",
+    "m4a": "816dd63f06baf7f3",
+    "mp3": "4af0facaeeca4834"
+   }
+  },
+  {
+   "id": "musique/jeux/arrivee",
+   "duree_s": 15.92,
+   "echantillons": 764160,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.35,
+   "crete125_dba": -11.47,
+   "part_grave_150": 0,
+   "saut_max": 0.07577,
+   "continu": 0.000005,
+   "correlation_lr": 0.989,
+   "repli_mono_db": -0.02,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.93,
+   "gain_lecture": 0.01424,
+   "reduction_crete_db": 3.88,
+   "tailles": {
+    "opus": 256247,
+    "m4a": 285856,
+    "mp3": 319724
+   },
+   "empreintes": {
+    "opus": "5e5d621217f9caf3",
+    "m4a": "b12a43a25149113a",
+    "mp3": "0b36c03f59bbcd58"
+   }
+  },
+  {
+   "id": "musique/jeux/bas",
+   "duree_s": 13.6,
+   "echantillons": 652800,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -29.92,
+   "crete125_dba": -17.18,
+   "part_grave_150": 0.016,
+   "saut_max": 0.03687,
+   "continu": 0.000072,
+   "correlation_lr": 0.887,
+   "repli_mono_db": -0.26,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.22,
+   "gain_lecture": 0.02749,
+   "reduction_crete_db": 1.74,
+   "tailles": {
+    "opus": 189656,
+    "m4a": 245021,
+    "mp3": 273164
+   },
+   "empreintes": {
+    "opus": "70c5e6f89ecfc454",
+    "m4a": "ce006f88cc27b385",
+    "mp3": "96a3c6f6bab20949"
+   }
+  },
+  {
+   "id": "musique/jeux/curseur",
+   "duree_s": 12.74,
+   "echantillons": 611520,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26,
+   "crete125_dba": -13.32,
+   "part_grave_150": 0,
+   "saut_max": 0.05759,
+   "continu": 0,
+   "correlation_lr": 0.985,
+   "repli_mono_db": -0.03,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.08,
+   "gain_lecture": 0.01763,
+   "reduction_crete_db": 1.68,
+   "tailles": {
+    "opus": 198076,
+    "m4a": 206360,
+    "mp3": 255884
+   },
+   "empreintes": {
+    "opus": "33c10e5834cd861f",
+    "m4a": "7bdac2117e05a7f2",
+    "mp3": "644cd8945b6b6caf"
+   }
+  },
+  {
+   "id": "musique/jeux/echo",
+   "duree_s": 10.34,
+   "echantillons": 496320,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.02,
+   "crete125_dba": -12.2,
+   "part_grave_150": 0,
+   "saut_max": 0.06282,
+   "continu": 0,
+   "correlation_lr": 0.989,
+   "repli_mono_db": -0.02,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.2,
+   "gain_lecture": 0.01549,
+   "reduction_crete_db": 2.82,
+   "tailles": {
+    "opus": 172241,
+    "m4a": 183244,
+    "mp3": 207884
+   },
+   "empreintes": {
+    "opus": "3b708c16e4de65d9",
+    "m4a": "54300f34bcbe04a9",
+    "mp3": "ab7ad74a2a503dd3"
+   }
+  },
+  {
+   "id": "musique/jeux/nappe",
+   "duree_s": 17.52,
+   "echantillons": 840960,
+   "canaux": 2,
+   "crete_dbfs": -5.25,
+   "laeq_dba": -26,
+   "crete125_dba": -17.62,
+   "part_grave_150": 0,
+   "saut_max": 0.0389,
+   "continu": 0,
+   "correlation_lr": 0.956,
+   "repli_mono_db": -0.12,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -33.4,
+   "gain_lecture": 0.02139,
+   "tailles": {
+    "opus": 280499,
+    "m4a": 309521,
+    "mp3": 351404
+   },
+   "empreintes": {
+    "opus": "8a2836540b5fe359",
+    "m4a": "f48f36a1e8749584",
+    "mp3": "971889aa12266fef"
+   }
+  },
+  {
+   "id": "musique/jeux/pouls-theme",
+   "duree_s": 20.56,
+   "echantillons": 986880,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.23,
+   "crete125_dba": -11.46,
+   "part_grave_150": 0.025,
+   "saut_max": 0.07617,
+   "continu": 0.000001,
+   "correlation_lr": 0.984,
+   "repli_mono_db": -0.04,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.94,
+   "gain_lecture": 0.01423,
+   "reduction_crete_db": 3.77,
+   "tailles": {
+    "opus": 299121,
+    "m4a": 373002,
+    "mp3": 412364
+   },
+   "empreintes": {
+    "opus": "df33979bb40e3c89",
+    "m4a": "43d07d4e4240fb01",
+    "mp3": "95df8b10f38bd616"
+   }
+  },
+  {
+   "id": "musique/jeux/pouls",
+   "duree_s": 12.58,
+   "echantillons": 603840,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -28.65,
+   "crete125_dba": -17.07,
+   "part_grave_150": 0.029,
+   "saut_max": 0.04071,
+   "continu": 0.000054,
+   "correlation_lr": 0.965,
+   "repli_mono_db": -0.09,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.33,
+   "gain_lecture": 0.02714,
+   "reduction_crete_db": 0.58,
+   "tailles": {
+    "opus": 173640,
+    "m4a": 227062,
+    "mp3": 253004
+   },
+   "empreintes": {
+    "opus": "6762a52520d3fb1f",
+    "m4a": "63d8a229c0df6a79",
+    "mp3": "873ef413d096b1c7"
+   }
+  },
+  {
+   "id": "musique/jeux/reponse",
+   "duree_s": 16.86,
+   "echantillons": 809280,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.58,
+   "crete125_dba": -12.89,
+   "part_grave_150": 0,
+   "saut_max": 0.05146,
+   "continu": 0.000023,
+   "correlation_lr": 0.985,
+   "repli_mono_db": -0.03,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.51,
+   "gain_lecture": 0.01677,
+   "reduction_crete_db": 2.69,
+   "tailles": {
+    "opus": 256885,
+    "m4a": 302081,
+    "mp3": 338444
+   },
+   "empreintes": {
+    "opus": "89505dce03b86df6",
+    "m4a": "8251436d5235d460",
+    "mp3": "bbd7c189e4339b68"
+   }
+  },
+  {
+   "id": "musique/jeux/retour",
+   "duree_s": 17.68,
+   "echantillons": 848640,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.54,
+   "crete125_dba": -12.02,
+   "part_grave_150": 0,
+   "saut_max": 0.10332,
+   "continu": 0.000005,
+   "correlation_lr": 0.984,
+   "repli_mono_db": -0.03,
+   "cible_sortie_dba": -58,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -36.38,
+   "gain_lecture": 0.01518,
+   "reduction_crete_db": 3.52,
+   "tailles": {
+    "opus": 312400,
+    "m4a": 301154,
+    "mp3": 354764
+   },
+   "empreintes": {
+    "opus": "6f3c5179914f2efc",
+    "m4a": "ed68b2630368676d",
+    "mp3": "e29227d3ae8afa22"
+   }
+  },
+  {
+   "id": "musique/mondes/arpege-quinte",
+   "duree_s": 12.28,
+   "echantillons": 589440,
+   "canaux": 2,
+   "crete_dbfs": -5.88,
+   "laeq_dba": -26,
+   "crete125_dba": -19.45,
+   "part_grave_150": 0,
+   "saut_max": 0.05334,
+   "continu": 0,
+   "correlation_lr": 0.793,
+   "repli_mono_db": -1.29,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -30.4,
+   "gain_lecture": 0.03021,
+   "tailles": {
+    "opus": 229079,
+    "m4a": 222239,
+    "mp3": 246764
+   },
+   "empreintes": {
+    "opus": "e7c290bb8d7a0beb",
+    "m4a": "ec24d45d9a6f27bf",
+    "mp3": "ab83cb83503d3573"
+   }
+  },
+  {
+   "id": "musique/mondes/arrivee",
+   "duree_s": 17.14,
+   "echantillons": 822720,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.07,
+   "crete125_dba": -15.24,
+   "part_grave_150": 0.047,
+   "saut_max": 0.05103,
+   "continu": 0.000001,
+   "correlation_lr": 0.782,
+   "repli_mono_db": -0.57,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -33.16,
+   "gain_lecture": 0.02199,
+   "reduction_crete_db": 2.83,
+   "tailles": {
+    "opus": 253081,
+    "m4a": 315322,
+    "mp3": 344204
+   },
+   "empreintes": {
+    "opus": "1b6265da856a279c",
+    "m4a": "feafa72b57717549",
+    "mp3": "09487bf48f905a23"
+   }
+  },
+  {
+   "id": "musique/mondes/echo",
+   "duree_s": 10.68,
+   "echantillons": 512640,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.08,
+   "crete125_dba": -14.03,
+   "part_grave_150": 0,
+   "saut_max": 0.05492,
+   "continu": 0.000001,
+   "correlation_lr": 0.95,
+   "repli_mono_db": -0.38,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -34.37,
+   "gain_lecture": 0.01913,
+   "reduction_crete_db": 4.05,
+   "tailles": {
+    "opus": 166047,
+    "m4a": 194134,
+    "mp3": 214604
+   },
+   "empreintes": {
+    "opus": "84ac73bec5312fde",
+    "m4a": "61012127228bd016",
+    "mp3": "3585b2ca93374c52"
+   }
+  },
+  {
+   "id": "musique/mondes/etoiles",
+   "duree_s": 15.52,
+   "echantillons": 744960,
+   "canaux": 2,
+   "crete_dbfs": -11.64,
+   "laeq_dba": -26,
+   "crete125_dba": -18.97,
+   "part_grave_150": 0,
+   "saut_max": 0.02812,
+   "continu": 0,
+   "correlation_lr": 0.606,
+   "repli_mono_db": -1.22,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -30.4,
+   "gain_lecture": 0.03021,
+   "tailles": {
+    "opus": 294669,
+    "m4a": 273297,
+    "mp3": 311564
+   },
+   "empreintes": {
+    "opus": "fcd68ed95d317bbd",
+    "m4a": "eb944888e89e1e50",
+    "mp3": "ebc4fde22ffbc3f1"
+   }
+  },
+  {
+   "id": "musique/mondes/maquette",
+   "duree_s": 16.96,
+   "echantillons": 814080,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.08,
+   "crete125_dba": -16.64,
+   "part_grave_150": 0,
+   "saut_max": 0.05443,
+   "continu": 0.000001,
+   "correlation_lr": 0.787,
+   "repli_mono_db": -0.67,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -31.76,
+   "gain_lecture": 0.02583,
+   "reduction_crete_db": 1.44,
+   "tailles": {
+    "opus": 311961,
+    "m4a": 305951,
+    "mp3": 340364
+   },
+   "empreintes": {
+    "opus": "163c74f3f241d6a4",
+    "m4a": "7a464a5972f855e5",
+    "mp3": "1249ffba5b33e29b"
+   }
+  },
+  {
+   "id": "musique/mondes/nappe",
+   "duree_s": 18.42,
+   "echantillons": 884160,
+   "canaux": 2,
+   "crete_dbfs": -7.36,
+   "laeq_dba": -26,
+   "crete125_dba": -19.32,
+   "part_grave_150": 0.141,
+   "saut_max": 0.03116,
+   "continu": 0,
+   "correlation_lr": 0.681,
+   "repli_mono_db": -0.76,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -30.4,
+   "gain_lecture": 0.03021,
+   "tailles": {
+    "opus": 280938,
+    "m4a": 338135,
+    "mp3": 369644
+   },
+   "empreintes": {
+    "opus": "d5c45ae1a7097dfd",
+    "m4a": "c676f05900f8e302",
+    "mp3": "dcff824c42854379"
+   }
+  },
+  {
+   "id": "musique/mondes/reponse",
+   "duree_s": 16.52,
+   "echantillons": 792960,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -27.24,
+   "crete125_dba": -14.66,
+   "part_grave_150": 0.032,
+   "saut_max": 0.06398,
+   "continu": 0.000002,
+   "correlation_lr": 0.735,
+   "repli_mono_db": -0.72,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -33.74,
+   "gain_lecture": 0.02057,
+   "reduction_crete_db": 4.58,
+   "tailles": {
+    "opus": 245403,
+    "m4a": 302596,
+    "mp3": 331724
+   },
+   "empreintes": {
+    "opus": "a83be5904cc2df63",
+    "m4a": "1d548301233b8196",
+    "mp3": "b1d3c32b300c7a70"
+   }
+  },
+  {
+   "id": "musique/mondes/retour",
+   "duree_s": 20.5,
+   "echantillons": 984000,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.67,
+   "crete125_dba": -14.77,
+   "part_grave_150": 0.044,
+   "saut_max": 0.06389,
+   "continu": 0.000001,
+   "correlation_lr": 0.745,
+   "repli_mono_db": -0.62,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -33.63,
+   "gain_lecture": 0.02083,
+   "reduction_crete_db": 3.9,
+   "tailles": {
+    "opus": 310931,
+    "m4a": 374599,
+    "mp3": 411404
+   },
+   "empreintes": {
+    "opus": "d39f5a5fc82f1f3b",
+    "m4a": "c0349d956cd159ce",
+    "mp3": "113bcabc0f83e973"
+   }
+  },
+  {
+   "id": "musique/mondes/theme-bas",
+   "duree_s": 16.64,
+   "echantillons": 798720,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.7,
+   "crete125_dba": -15.01,
+   "part_grave_150": 0,
+   "saut_max": 0.06316,
+   "continu": 0.000038,
+   "correlation_lr": 0.842,
+   "repli_mono_db": -0.36,
+   "cible_sortie_dba": -55,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -33.39,
+   "gain_lecture": 0.02141,
+   "reduction_crete_db": 3.69,
+   "tailles": {
+    "opus": 250391,
+    "m4a": 300788,
+    "mp3": 334124
+   },
+   "empreintes": {
+    "opus": "40accafb2626778e",
+    "m4a": "3c5dd1142ec05dbc",
+    "mp3": "33f0b96823cba564"
+   }
+  },
+  {
+   "id": "musique/sas/passage-1",
+   "duree_s": 8.46,
+   "echantillons": 406080,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -26.43,
+   "crete125_dba": -15.61,
+   "part_grave_150": 0,
+   "saut_max": 0.05944,
+   "continu": 0.000007,
+   "correlation_lr": 0.816,
+   "repli_mono_db": -0.42,
+   "cible_sortie_dba": -60,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -34.97,
+   "gain_lecture": 0.01785,
+   "tailles": {
+    "opus": 87086,
+    "m4a": 120045,
+    "mp3": 170444
+   },
+   "empreintes": {
+    "opus": "027dd25781e23909",
+    "m4a": "29839f6db53e0409",
+    "mp3": "6a60f8b321b96924"
+   }
+  },
+  {
+   "id": "musique/sas/passage-2",
+   "duree_s": 10.24,
+   "echantillons": 491520,
+   "canaux": 2,
+   "crete_dbfs": -3,
+   "laeq_dba": -27.82,
+   "crete125_dba": -13.27,
+   "part_grave_150": 0.004,
+   "saut_max": 0.0612,
+   "continu": 0.000235,
+   "correlation_lr": 0.834,
+   "repli_mono_db": -0.42,
+   "cible_sortie_dba": -60,
+   "mode_cible": "laeq",
+   "gain_lecture_db": -35.13,
+   "gain_lecture": 0.01753,
+   "reduction_crete_db": 1.55,
+   "tailles": {
+    "opus": 117328,
+    "m4a": 145209,
+    "mp3": 205964
+   },
+   "empreintes": {
+    "opus": "a68332cfe038695e",
+    "m4a": "33ed59a1f8b57495",
+    "mp3": "ef285459d64fac26"
+   }
+  }
+ ],
+ "musique": {
+  "lieux": {
+   "hall": {
+    "repos_s": [
+     44,
+     82
+    ],
+    "part_de_temps_max": 0.2,
+    "cycle": [
+     [
+      "arrivee"
+     ],
+     [
+      "quinte"
+     ],
+     [
+      "echo"
+     ],
+     [
+      "souffle",
+      "cloches"
+     ],
+     [
+      "bas"
+     ],
+     [
+      "theme-bas",
+      "cloches"
+     ],
+     [
+      "retour"
+     ]
+    ],
+    "arrivee": "arrivee",
+    "roles": {
+     "bas": "pedale"
+    },
+    "fuites": true
+   },
+   "aether": {
+    "repos_s": [
+     57,
+     107
+    ],
+    "part_de_temps_max": 0.25,
+    "cycle": [
+     [
+      "arrivee"
+     ],
+     [
+      "lueur"
+     ],
+     [
+      "gouttes"
+     ],
+     [
+      "reponse"
+     ],
+     [
+      "ciel",
+      "pas-de-cote"
+     ],
+     [
+      "echo"
+     ],
+     [
+      "theme-haut"
+     ],
+     [
+      "retour"
+     ]
+    ],
+    "arrivee": "arrivee",
+    "roles": {
+     "ciel": "pedale",
+     "pas-de-cote": "pedale"
+    }
+   },
+   "jeux": {
+    "repos_s": [
+     49,
+     91
+    ],
+    "part_de_temps_max": 0.2,
+    "cycle": [
+     [
+      "arrivee"
+     ],
+     [
+      "pouls"
+     ],
+     [
+      "curseur",
+      "echo"
+     ],
+     [
+      "reponse"
+     ],
+     [
+      "nappe"
+     ],
+     [
+      "pouls-theme"
+     ],
+     [
+      "bas",
+      "curseur"
+     ],
+     [
+      "retour"
+     ]
+    ],
+    "arrivee": "arrivee",
+    "roles": {
+     "nappe": "pedale",
+     "bas": "pedale"
+    },
+    "pleine": true
+   },
+   "mondes": {
+    "repos_s": [
+     50,
+     93
+    ],
+    "part_de_temps_max": 0.2,
+    "cycle": [
+     [
+      "arrivee"
+     ],
+     [
+      "maquette"
+     ],
+     [
+      "etoiles"
+     ],
+     [
+      "reponse"
+     ],
+     [
+      "nappe",
+      "echo"
+     ],
+     [
+      "arpege-quinte"
+     ],
+     [
+      "theme-bas",
+      "etoiles"
+     ],
+     [
+      "retour"
+     ]
+    ],
+    "arrivee": "arrivee",
+    "roles": {
+     "nappe": "pedale"
+    }
+   },
+   "ecriture": {
+    "repos_s": [
+     50,
+     93
+    ],
+    "part_de_temps_max": 0.2,
+    "cycle": [
+     [
+      "arrivee"
+     ],
+     [
+      "marge"
+     ],
+     [
+      "page"
+     ],
+     [
+      "reponse"
+     ],
+     [
+      "echo",
+      "clarinette"
+     ],
+     [
+      "nappe"
+     ],
+     [
+      "bas",
+      "clarinette"
+     ],
+     [
+      "retour"
+     ]
+    ],
+    "arrivee": "arrivee",
+    "roles": {
+     "nappe": "pedale",
+     "bas": "pedale"
+    }
+   },
+   "sas": {
+    "repos_s": [
+     65,
+     120
+    ],
+    "part_de_temps_max": 0.1,
+    "cycle": [
+     [
+      "passage-1",
+      "passage-2"
+     ]
+    ],
+    "arrivee": "passage-1"
+   },
+   "dehors": {
+    "repos_s": [
+     89,
+     164
+    ],
+    "part_de_temps_max": 0.1,
+    "cycle": [
+     [
+      "seuil-dehors"
+     ]
+    ],
+    "arrivee": "seuil-dehors"
+   }
+  },
+  "salles": {
+   "photographie": null,
+   "jardin": null
+  },
+  "genres": {
+   "transit": "sas",
+   "exterieur": "dehors"
+  }
+ }
+}
