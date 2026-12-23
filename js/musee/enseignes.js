@@ -55,9 +55,9 @@ export function ecranCanvas(SERIF, MONO, SANS, teinte) {
   x.letterSpacing = "0px"; x.font = `400 190px ${SERIF}`; x.fillStyle = "#f6eef2"; x.fillText("Frame", 88, 360);
   x.font = `italic 400 48px ${SERIF}`; x.fillStyle = "rgba(246,238,242,.72)"; x.fillText(mot("Mon premier jeu vidéo."), 96, 432);
   x.font = `400 28px ${SANS}`; x.fillStyle = "rgba(246,238,242,.62)";
-  x.fillText(mot("Pas encore commencé."), 96, 492);
+  x.fillText(mot("Conception et atelier en cours."), 96, 492);
   x.strokeStyle = t; x.lineWidth = 3; x.strokeRect(96, 548, 520, 72);
-  x.font = `500 24px ${MONO}`; x.letterSpacing = "6px"; x.fillStyle = t; x.fillText(mot("IL SORTIRA SUR STEAM"), 132, 594);
+  x.font = `500 24px ${MONO}`; x.letterSpacing = "6px"; x.fillStyle = t; x.fillText(mot("MONDE ET RÉCIT EN CONSTRUCTION"), 132, 594);
   x.strokeStyle = "rgba(92,240,189,.55)"; x.lineWidth = 4;
   for (const [cx, cy, sx, sy] of [[760, 160, 1, 1], [1184, 160, -1, 1], [760, 600, 1, -1], [1184, 600, -1, -1]]) {
     x.beginPath(); x.moveTo(cx, cy + 60 * sy); x.lineTo(cx, cy); x.lineTo(cx + 60 * sx, cy); x.stroke();

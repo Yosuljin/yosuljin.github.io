@@ -65,9 +65,9 @@ m.t("musee.oeuvre.inscrits", "Inscrits");
 m.t("musee.sous.inscrits", "PAS DES PROJETS");
 m.t("musee.sous.frame", "TITRE PROVISOIRE");
 m.t("musee.oeuvre.jeux", "Jeux");
-m.t("musee.sous.jeux.un", "UN SEUL, PAS ENCORE COMMENCÉ");
+m.t("musee.sous.jeux.un", "CONCEPTION ET ATELIER EN COURS");
 m.t("musee.oeuvre.souhaits", "Liste de souhaits");
-m.t("musee.sous.souhaits", "IL SORTIRA SUR STEAM");
+m.t("musee.sous.souhaits", "MONDE ET RÉCIT EN CONSTRUCTION");
 m.t("musee.oeuvre.site", "Ce site");
 m.t("musee.sous.site", "LE MUSÉE, EN MAQUETTE");
 m.t("musee.sous.libera", "DES APPLICATIONS, ENCORE UNE IDÉE");
@@ -100,7 +100,7 @@ m.t("musee.cuve.revelateur", "RÉVÉLATEUR");
 m.t("musee.mur.titre", "LE MUSÉE · ENTRE LES MONDES");
 m.t("musee.ecran.genre", "JEU VIDÉO · TITRE PROVISOIRE");
 m.t("musee.ecran.slogan", "Mon premier jeu vidéo.");
-m.t("musee.ecran.etat", "Pas encore commencé.");
+m.t("musee.ecran.etat", "Conception et atelier en cours.");
 
 /** Un texte du plan dans la langue du visiteur : sa traduction si le musée en a une, sinon le texte tel quel. */
 export const tx = fr => (typeof fr === "string" && NOMS.has(fr) ? NOMS.get(fr) : fr);
